@@ -1,7 +1,7 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // check-comments.test.mjs — regression tests for check-comments.mjs.
 //
-// Run with: node --test scripts/verify/check-comments.test.mjs
+// Run with: bun test ./scripts/verify/check-comments.test.mjs
 //
 // The scanner is line-oriented, and its comment regex ends in `(.*)$`, which
 // `\r` does not satisfy. A working tree checked out with CRLF therefore has to

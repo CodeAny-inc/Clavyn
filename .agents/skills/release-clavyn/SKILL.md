@@ -2,12 +2,12 @@
 name: release-clavyn
 description: Cut a Clavyn release end-to-end — maintain CHANGELOG.md (Keep a Changelog), bump the version across Cargo.toml/package.json/tauri.conf.json, run the verification suite, tag, and publish a signed multi-platform GitHub release via the tag-driven CI workflow with rich release notes. Use whenever asked to release, ship, tag, bump the version, write a changelog, or draft release notes for Clavyn.
 license: GPL-3.0-or-later. LICENSE has complete terms
-compatibility: Requires git, gh CLI (authenticated), cargo, Node.js/npm. Signing happens in CI via the TAURI_SIGNING_PRIVATE_KEY repo secret; a local key is only needed for scripts/release.sh.
+compatibility: Requires git, gh CLI (authenticated), cargo, Bun. Signing happens in CI via the TAURI_SIGNING_PRIVATE_KEY repo secret; a local key is only needed for scripts/release.sh.
 metadata:
   author: CodeAny-inc
   version: "1.0"
   repository: https://github.com/CodeAny-inc/Clavyn
-allowed-tools: Bash(git:*) Bash(gh:*) Bash(cargo:*) Bash(npm:*) Bash(npx:*) Bash(node:*) Bash(./scripts/*:*) Read Grep Glob Write Edit
+allowed-tools: Bash(git:*) Bash(gh:*) Bash(cargo:*) Bash(bun:*) Bash(./scripts/*:*) Read Grep Glob Write Edit
 ---
 
 # release-clavyn — releasing Clavyn with a proper changelog
@@ -78,9 +78,9 @@ four files are restored.
 ### 4. Verify before tagging
 
     cargo check --workspace
-    cd desktop && npx vue-tsc --noEmit
-    cd desktop && npx vitest run
-    node scripts/verify/check-comments.mjs
+    cd desktop && bun run typecheck
+    cd desktop && bun run test
+    bun scripts/verify/check-comments.mjs
 
 All four must pass. The tag is the point of no return for what ships.
 

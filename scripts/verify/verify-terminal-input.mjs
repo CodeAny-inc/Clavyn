@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // Drives the real xterm in the renderer harness through the terminal input
 // hardening and prints PASS/FAIL per check:
 //   - a paste that tries to close the bracketed paste early stays inside it;
@@ -8,7 +8,7 @@
 //   - a burst of typing arrives in order;
 //   - a focus click on a connected pane sends no resize.
 // Screenshots of the link preview and the copy notice go to screenshots/.
-// Needs the Vite dev server (cd desktop && npm run dev) or CLAVYN_URL.
+// Needs the Vite dev server (cd desktop && bun run dev) or CLAVYN_URL.
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

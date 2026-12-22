@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // Verifies the Termius-style drag-split feature end-to-end in the mocked renderer.
 // Asserts: split-on-drop, directional swap, extract-to-new-tab, and that live
 // sessions survive every move (connection never interrupted).

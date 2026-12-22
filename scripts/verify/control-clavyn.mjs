@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // control-clavyn.mjs — agent-friendly CLI for driving & verifying the Clavyn
 // Tauri app's webview via the Chrome DevTools Protocol (through Playwright).
 //
@@ -128,7 +128,7 @@ async function startHarnessServer({ detached = true } = {}) {
   if (!pw) {
     fail(
       "Playwright is not installed.",
-      "Run `npm install` inside desktop/e2e (it pins the playwright version), or set NODE_PATH to a tree that contains the `playwright` package. Then install a browser with `npx playwright install chromium` or point CHROMIUM_EXECUTABLE_PATH at a system Chrome/Chromium."
+      "Run `bun install` inside desktop/e2e (it pins the playwright version), or set NODE_PATH to a tree that contains the `playwright` package. Then install a browser with `bun run playwright install chromium` or point CHROMIUM_EXECUTABLE_PATH at a system Chrome/Chromium."
     );
   }
 
@@ -139,10 +139,10 @@ async function startHarnessServer({ detached = true } = {}) {
     if (process.env.CLAVYN_AUTO_START_DEV === "0") {
       fail(
         `Vite dev server is not responding at ${CFG.url}.`,
-        "Start it with `cd desktop && npm run dev` (port 1420), or set CLAVYN_URL to an already-running server, or allow auto-start by leaving CLAVYN_AUTO_START_DEV unset."
+        "Start it with `cd desktop && bun run dev` (port 1420), or set CLAVYN_URL to an already-running server, or allow auto-start by leaving CLAVYN_AUTO_START_DEV unset."
       );
     }
-    devChild = spawn(process.platform === "win32" ? "npm.cmd" : "npm", ["run", "dev"], {
+    devChild = spawn(process.execPath, ["run", "dev"], {
       cwd: DESKTOP_DIR, stdio: "ignore", detached: true,
       env: { ...process.env, FORCE_COLOR: "0" },
     });
@@ -153,7 +153,7 @@ async function startHarnessServer({ detached = true } = {}) {
       if (await isDevServerResponding()) break;
     }
     if (!(await isDevServerResponding())) {
-      fail("Vite dev server did not come up within 30s.", "Run `cd desktop && npm run dev` manually and inspect its output, then retry.");
+      fail("Vite dev server did not come up within 30s.", "Run `cd desktop && bun run dev` manually and inspect its output, then retry.");
     }
   }
 
@@ -169,7 +169,7 @@ async function startHarnessServer({ detached = true } = {}) {
   } catch (e) {
     fail(
       `Could not launch Chromium: ${e.message}`,
-      "Install a browser: `cd desktop/e2e && npx playwright install chromium`, or set CHROMIUM_EXECUTABLE_PATH to a system Chrome/Chromium binary."
+      "Install a browser: `cd desktop/e2e && bun run playwright install chromium`, or set CHROMIUM_EXECUTABLE_PATH to a system Chrome/Chromium binary."
     );
   }
 
@@ -525,7 +525,7 @@ function parseArgs(argv) {
 const HELP = `control-clavyn — agent-friendly CLI for driving & verifying the Clavyn Tauri app.
 
 USAGE
-  node scripts/verify/control-clavyn.mjs <command> [options]
+  bun scripts/verify/control-clavyn.mjs <command> [options]
 
 The harness holds a Chromium browser + the Clavyn renderer (loaded from the
 Vite dev server with tauri-fixture.js mocking Tauri IPC). State persists
@@ -536,7 +536,7 @@ OUTPUT
   output. Errors: { ok:false, error, remedy } and exit code 1.
 
 HEALTH & LIFECYCLE
-  doctor                 Check node, playwright, browser, dev server, page.
+  doctor                 Check bun, playwright, browser, dev server, page.
   serve                  Start the harness server in the foreground (debug).
   stop                   Stop the harness server and close the browser.
   status                 Is the server up? Current view, url, readiness.
@@ -665,12 +665,12 @@ async function main() {
       case "cleanup": res = await client("cleanup"); break;
       case "reset": res = await client("reset"); break;
       default:
-        return fail(`Unknown command '${cmd}'.`, "Run `node scripts/verify/control-clavyn.mjs help` to see all commands.");
+        return fail(`Unknown command '${cmd}'.`, "Run `bun scripts/verify/control-clavyn.mjs help` to see all commands.");
     }
     out(res, pretty);
     if (res && res.ok === false) process.exit(1);
   } catch (e) {
-    fail(String(e.message ?? e), "Run `node scripts/verify/control-clavyn.mjs doctor` to diagnose, or `node scripts/verify/control-clavyn.mjs stop` then retry.");
+    fail(String(e.message ?? e), "Run `bun scripts/verify/control-clavyn.mjs doctor` to diagnose, or `bun scripts/verify/control-clavyn.mjs stop` then retry.");
   }
 }
 
@@ -681,11 +681,11 @@ async function main() {
 async function runDoctor(pretty) {
   const report = { ok: true, checks: {} };
 
-  report.checks.node = { ok: true, version: process.version };
+  report.checks.bun = { ok: true, version: Bun.version };
 
   const pw = loadPlaywright();
   if (pw) report.checks.playwright = { ok: true, version: pw._version ?? "unknown" };
-  else report.checks.playwright = { ok: false, remedy: "Run `npm install` in desktop/e2e (pins playwright 1.56.1)." };
+  else report.checks.playwright = { ok: false, remedy: "Run `bun install` in desktop/e2e (pins playwright 1.56.1)." };
 
   // Browser binary
   let browserOk = !!CFG.chromiumPath;
@@ -703,12 +703,12 @@ async function runDoctor(pretty) {
   }
   if (!browserOk) {
     report.checks.browser = report.checks.browser ?? { ok: false };
-    report.checks.browser.remedy = "Install with `cd desktop/e2e && npx playwright install chromium`, or set CHROMIUM_EXECUTABLE_PATH to a system Chrome.";
+    report.checks.browser.remedy = "Install with `cd desktop/e2e && bun run playwright install chromium`, or set CHROMIUM_EXECUTABLE_PATH to a system Chrome.";
   }
 
   // Dev server
   const devUp = await isDevServerResponding();
-  report.checks.devServer = { ok: devUp, url: CFG.url, remedy: devUp ? null : "Run `cd desktop && npm run dev`, or set CLAVYN_URL. The harness will auto-start Vite if CLAVYN_AUTO_START_DEV is unset." };
+  report.checks.devServer = { ok: devUp, url: CFG.url, remedy: devUp ? null : "Run `cd desktop && bun run dev`, or set CLAVYN_URL. The harness will auto-start Vite if CLAVYN_AUTO_START_DEV is unset." };
 
   // Fixture file
   report.checks.fixture = { ok: existsSync(FIXTURE_PATH), path: FIXTURE_PATH };
@@ -723,7 +723,7 @@ async function runDoctor(pretty) {
       const body = await res.json();
       report.checks.harness = { ok: true, port: sess.port, ready: body.ready };
     } catch {
-      report.checks.harness = { ok: false, remedy: "Stale session file. Run `node scripts/verify/control-clavyn.mjs stop` then retry." };
+      report.checks.harness = { ok: false, remedy: "Stale session file. Run `bun scripts/verify/control-clavyn.mjs stop` then retry." };
     }
   } else {
     report.checks.harness = { ok: false, remedy: "Not running yet — it auto-starts on the next command, or run `serve`." };
@@ -734,4 +734,4 @@ async function runDoctor(pretty) {
   if (!report.ok) process.exit(1);
 }
 
-main().catch(e => fail(String(e), "Run `node scripts/verify/control-clavyn.mjs doctor`."));
+main().catch(e => fail(String(e), "Run `bun scripts/verify/control-clavyn.mjs doctor`."));

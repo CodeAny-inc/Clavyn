@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // Records a multi-scenario video demonstrating the fullscreen fix:
 // 1. Standard viewport — enter/exit fullscreen
 // 2. Ultrawide viewport (2882x816, the reported issue dimensions)

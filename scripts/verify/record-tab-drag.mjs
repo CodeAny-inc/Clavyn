@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // Records a video of tab-level drag-and-drop for PR proof: dragging a session
 // tab onto a terminal pane splits it (Termius-style), dropping on the center
 // swaps two terminals across tabs, and dragging along the strip reorders tabs.

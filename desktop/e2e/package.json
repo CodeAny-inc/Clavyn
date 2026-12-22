@@ -2,6 +2,7 @@
   "name": "clavyn-browser-regressions",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node terminal-workspace.mjs && node terminal-input-routing.mjs && node terminal-session-creation.mjs && node terminal-authentication.mjs && node terminal-output-drag.mjs && node terminal-tab-drag.mjs && node terminal-focus-vault.mjs && node terminal-keyboard-close.mjs && node terminal-fault-isolation.mjs && node terminal-gpu-renderer.mjs && node confirm-dialogs.mjs && node dialog-keyboard.mjs" },
+  "packageManager": "bun@1.5.0",
+  "scripts": { "test": "bun terminal-workspace.mjs && bun terminal-input-routing.mjs && bun terminal-session-creation.mjs && bun terminal-authentication.mjs && bun terminal-output-drag.mjs && bun terminal-tab-drag.mjs && bun terminal-focus-vault.mjs && bun terminal-keyboard-close.mjs && bun terminal-fault-isolation.mjs && bun terminal-gpu-renderer.mjs && bun confirm-dialogs.mjs && bun dialog-keyboard.mjs" },
   "dependencies": { "playwright": "1.65.0" }
 }

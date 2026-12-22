@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // Records a video of the host-address masking feature for PR proof.
 // Uses the same tauri-fixture.js as the e2e suite so the UI is fully mocked.
 import { createRequire } from "node:module";

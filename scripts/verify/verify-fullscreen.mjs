@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // Verifies fullscreen terminal pane rendering across multiple viewport sizes
 // and scenarios. Confirms the Teleport fix: the pane escapes ancestor
 // overflow:hidden / display:none containers and the terminal stays visible.

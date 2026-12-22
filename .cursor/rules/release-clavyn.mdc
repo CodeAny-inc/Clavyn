@@ -22,8 +22,8 @@ git log --oneline <prev-tag>..origin/main   # survey what's shipping
 # write the CHANGELOG.md entry (Keep a Changelog format)
 ./scripts/version.sh 0.1.2-alpha.4          # bump all three manifests
 cargo check --workspace
-cd desktop && npx vue-tsc --noEmit && npx vitest run
-node scripts/verify/check-comments.mjs
+cd desktop && bun run typecheck && bun run test
+bun scripts/verify/check-comments.mjs
 git commit -m "Release v0.1.2-alpha.4" && git push origin main
 git tag v0.1.2-alpha.4 && git push origin v0.1.2-alpha.4
 gh run watch <run-id> --exit-status         # CI builds + signs + publishes

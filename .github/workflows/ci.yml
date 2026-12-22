@@ -139,9 +139,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         with:
           toolchain: stable
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          node-version: 22
+          bun-version-file: desktop/package.json
       # This job deliberately carries no Rust cache. It compiles none of the
       # workspace, so there is no target directory worth keeping; all a cache
       # would restore is `cargo-audit` itself and the registry index it
@@ -156,7 +156,7 @@ jobs:
         # cargo-audit binary, which `cargo install` would otherwise keep.
         run: cargo install cargo-audit --locked --force --version 0.22.2
       - name: Check cargo audit suppression expiry
-        run: node scripts/verify/check-audit-expiry.mjs --pretty
+        run: bun scripts/verify/check-audit-expiry.mjs --pretty
       - name: Audit Rust dependencies
         run: cargo audit
       - name: Report informational advisories
@@ -167,7 +167,7 @@ jobs:
         run: cargo audit --deny warnings
       - name: Audit npm production dependencies
         working-directory: desktop
-        run: npm audit --omit=dev --audit-level=high
+        run: bun audit --omit=dev --audit-level=high
       - name: Report npm development advisories
         # `--omit=dev` hides everything that only a developer machine runs, and
         # a developer machine on this project holds the release signing key and
@@ -177,12 +177,12 @@ jobs:
         # a gate that is red on the day it lands teaches everyone to skip it.
         continue-on-error: true
         working-directory: desktop
-        run: npm audit --audit-level=moderate
+        run: bun audit --audit-level=moderate
       - name: Audit browser test dependencies
         # This tree is clean today, so it gates: it holds the line rather than
         # announcing a backlog.
         working-directory: desktop/e2e
-        run: npm audit --audit-level=high
+        run: bun audit --audit-level=high
 
   frontend-build:
     runs-on: ${{ fromJSON((!github.event.pull_request.number || github.event.pull_request.head.repo.full_name == github.repository) && (vars.CI_RUNNER_LABELS || '"ubuntu-latest"') || '"ubuntu-latest"') }}
@@ -191,9 +191,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          node-version: 22
+          bun-version-file: desktop/package.json
       - name: Install dependencies
         working-directory: desktop
         # A lockfile entry with an install hook is arbitrary code that runs
@@ -201,20 +201,22 @@ jobs:
         # Nothing in this tree needs those hooks:
         # esbuild resolves its binary through its platform optional dependency
         # and vue-demi's shim already targets Vue 3.
-        run: npm ci --ignore-scripts
+        run: bun install --frozen-lockfile --ignore-scripts
       - name: Typecheck
         working-directory: desktop
-        run: npx vue-tsc --noEmit
+        run: bun run typecheck
       - name: Test
         working-directory: desktop
-        run: npm test
+        run: bun run test
       - name: Build
         working-directory: desktop
-        run: npm run build
+        run: bun run build
       # The comment scanner reads source line by line and reports success on
       # any file it fails to parse, so a broken scanner is indistinguishable
       # from a clean tree. Its own tests run first, and gate.
       - name: Test comment hygiene scanner
-        run: node --test scripts/verify/check-comments.test.mjs
+        run: bun test ./scripts/verify/check-comments.test.mjs
+      - name: Test signer isolation in the release script
+        run: bun test ./scripts/verify/release-signer.test.mjs
       - name: Comment hygiene
-        run: node scripts/verify/check-comments.mjs --pretty
+        run: bun scripts/verify/check-comments.mjs --pretty

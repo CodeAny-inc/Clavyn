@@ -1,0 +1,3 @@
+[run]
+# Tools whose shebang says node (vite, vitest, tauri) run on Bun.
+bun = true

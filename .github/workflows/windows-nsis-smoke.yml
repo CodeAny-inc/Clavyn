@@ -9,7 +9,8 @@ on:
       - "desktop/src-tauri/**"
       - "desktop/src/**"
       - "desktop/package.json"
-      - "desktop/package-lock.json"
+      - "desktop/bun.lock"
+      - "desktop/bunfig.toml"
       - "desktop/vite.config.ts"
       - "core/**"
       - "Cargo.toml"
@@ -22,7 +23,8 @@ on:
       - "desktop/src-tauri/**"
       - "desktop/src/**"
       - "desktop/package.json"
-      - "desktop/package-lock.json"
+      - "desktop/bun.lock"
+      - "desktop/bunfig.toml"
       - "desktop/vite.config.ts"
       - "core/**"
       - "Cargo.toml"
@@ -47,11 +49,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: desktop/package-lock.json
+          bun-version-file: desktop/package.json
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
         with:
           toolchain: stable
@@ -66,7 +66,7 @@ jobs:
         working-directory: desktop
         # This workflow runs on fork pull requests, where install scripts are
         # arbitrary code from the pull request. Nothing in this tree needs them.
-        run: npm ci --ignore-scripts
+        run: bun install --frozen-lockfile --ignore-scripts
       - name: Build NSIS installer
         working-directory: desktop
         shell: bash
@@ -75,12 +75,11 @@ jobs:
           # unavailable to fork pull requests. This smoke test only needs to prove
           # that the Windows NSIS installer (including its WebView2 bootstrapper)
           # can be bundled successfully.
-          # bash passes the single-quoted JSON through verbatim. Under PowerShell,
-          # how embedded quotes reach npx depends on which npx shim it resolves
-          # (.cmd or .ps1), so no one escaping works everywhere.
+          # bash passes the single-quoted JSON through verbatim, which PowerShell
+          # does not guarantee for embedded quotes.
           # Everything after `--` goes to cargo; `--locked` builds against the
           # committed Cargo.lock and fails if it is out of date.
-          npx tauri build --bundles nsis --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked
+          bun run tauri build --bundles nsis --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked
       - name: Verify NSIS installer was produced
         shell: pwsh
         run: |

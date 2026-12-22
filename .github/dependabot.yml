@@ -1,10 +1,10 @@
 version: 2
 
 updates:
-  # Application dependencies. The production tree is gated by `npm audit
+  # Application dependencies. The production tree is gated by `bun audit
   # --omit=dev` in CI; the development tree is only reported, so this is what
   # actually moves it.
-  - package-ecosystem: npm
+  - package-ecosystem: bun
     directory: /desktop
     schedule:
       interval: weekly
@@ -26,7 +26,7 @@ updates:
       # internals (terminal._core._store, _renderService, _createRenderer)
       # that exist only in the matching xterm line. Since 0.19.0 the package
       # declares no peerDependency on @xterm/xterm at all, so the constraint
-      # is invisible to npm and to Dependabot — bumping it under any update
+      # is invisible to Bun and to Dependabot — bumping it under any update
       # type can produce a runtime-only break. Move it manually together
       # with @xterm/xterm (see src/lib/terminalRenderer.ts for the details).
       - dependency-name: "@xterm/addon-webgl"
@@ -43,7 +43,7 @@ updates:
           - patch
       # vite, vitest and @vitejs/plugin-vue must move as one unit: vitest
       # depends on a single vite major and plugin-vue peers one, so bumping
-      # vite alone produces a lockfile `npm ci` rejects with ERESOLVE.
+      # vite alone installs a second vite beside the one vitest uses.
       vite-toolchain:
         patterns:
           - "vite"
@@ -54,7 +54,7 @@ updates:
 
   # Browser test harness. Separate lockfile, never covered by the desktop
   # entry above.
-  - package-ecosystem: npm
+  - package-ecosystem: bun
     directory: /desktop/e2e
     schedule:
       interval: weekly

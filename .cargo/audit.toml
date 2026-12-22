@@ -7,7 +7,7 @@
 # Tracking issue: https://github.com/CodeAny-inc/Clavyn/issues/18
 #
 # Every entry carries a `# review-by: YYYY-MM-DD` line. CI runs
-# `node scripts/verify/check-audit-expiry.mjs`, which fails once a date is
+# `bun scripts/verify/check-audit-expiry.mjs`, which fails once a date is
 # reached, so no suppression can sit here unexamined.
 
 [advisories]

@@ -18,10 +18,10 @@ to edit; trash icon to delete.
 
 ## Driving it with control-clavyn
 
-    node scripts/verify/control-clavyn.mjs navigate identities
-    node scripts/verify/control-clavyn.mjs snapshot --pretty
-    node scripts/verify/control-clavyn.mjs click --name "Add Identity"
-    node scripts/verify/control-clavyn.mjs snapshot --pretty        # dialog open
+    bun scripts/verify/control-clavyn.mjs navigate identities
+    bun scripts/verify/control-clavyn.mjs snapshot --pretty
+    bun scripts/verify/control-clavyn.mjs click --name "Add Identity"
+    bun scripts/verify/control-clavyn.mjs snapshot --pretty        # dialog open
 
 ## Gotchas
 

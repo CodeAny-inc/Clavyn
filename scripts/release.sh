@@ -38,7 +38,7 @@ case "$SIGNING_KEY_PATH" in
   *) SIGNING_KEY_PATH="$CALLER_DIR/$SIGNING_KEY_PATH" ;;
 esac
 # The key and its password are held in unexported shell variables and the
-# exported copies are dropped, so the environments of npm, vite, cargo build
+# exported copies are dropped, so the environments of Bun, vite, cargo build
 # scripts and the bundler never carry them; only the signer command in step 6
 # receives them. That code still runs as the current user and can read a key
 # file under $HOME, which is why a key kept on disk needs a password.
@@ -111,16 +111,40 @@ else
   SHA256=(sha256sum)
 fi
 
-# One digest over the node binary and every file under
+# One digest over the bun binary and every file under
 # desktop/node_modules/@tauri-apps, which holds the CLI's JavaScript entry
 # point and the native binary it loads. Paths are part of each line, so a
 # renamed, added or removed file changes it too.
 signer_digest() {
   {
-    "${SHA256[@]}" "$NODE_BIN"
+    "${SHA256[@]}" "$BUN_BIN"
     find -L "$ROOT/desktop/node_modules/@tauri-apps" -type f -print0 \
       | LC_ALL=C sort -z | xargs -0 "${SHA256[@]}"
   } | "${SHA256[@]}"
+}
+
+# Runs the Tauri signer, the one command that sees the key. By default Bun
+# reads bunfig.toml (whose `preload` runs code) and .env from the working
+# directory, follows `paths` in the tsconfig.json files above a module, keeps
+# transpiled sources in a per-user cache and downloads missing packages. None
+# of that is digested and code run by the build can write all of it, so each is
+# switched off here and the command starts from `/`. BUN_OPTIONS and the
+# BUN_INSPECT variables can load code too, so the signer does not get them.
+# scripts/verify/release-signer.test.mjs covers this.
+run_signer() {
+  (cd / && unset BUN_OPTIONS BUN_INSPECT BUN_INSPECT_PRELOAD \
+    && BUN_RUNTIME_TRANSPILER_CACHE_PATH=0 \
+    "$BUN_BIN" --config=/dev/null --no-env-file --tsconfig-override=/dev/null --no-install \
+    "$SIGNER_JS" signer sign "$@" >/dev/null)
+}
+
+# Prints the path of the bun binary behind the `bun` command. This call starts
+# in the repository root, where a bunfig.toml left behind by an earlier build
+# could make it name another program, which would then be digested as genuine
+# and get the key.
+find_bun() {
+  (unset BUN_OPTIONS BUN_INSPECT BUN_INSPECT_PRELOAD \
+    && bun --config=/dev/null --no-env-file -p 'process.execPath' 2>/dev/null)
 }
 
 # --- step 1: prerequisites ---
@@ -149,16 +173,16 @@ fi
 
 # Signer
 # The update tarball is signed by the Tauri CLI installed in desktop/, run by
-# the node binary itself rather than through npx, a `.bin` link or a version
+# the bun binary itself rather than through bunx, a `.bin` link or a version
 # manager's shim, so nothing is fetched and nothing stands in between. The
 # checks and the build below run code from npm packages and cargo build
 # scripts as the current user, and any of it could rewrite that CLI before
 # step 6 hands it the key. It is digested here, before any of that code runs,
 # and step 6 refuses to sign if the digest has changed.
-NODE_BIN="$(node -p 'process.execPath' 2>/dev/null)" || die "node not found"
+BUN_BIN="$(find_bun)" || die "bun not found"
 SIGNER_JS="$ROOT/desktop/node_modules/@tauri-apps/cli/tauri.js"
 if [[ ! -f "$SIGNER_JS" ]]; then
-  die "Tauri CLI not installed in desktop/. Run: cd desktop && npm ci"
+  die "Tauri CLI not installed in desktop/. Run: cd desktop && bun install --frozen-lockfile"
 fi
 SIGNER_DIGEST="$(signer_digest)"
 ok "Signer digested"
@@ -199,10 +223,10 @@ if [[ "$SKIP_CHECKS" == "false" ]]; then
   run cargo check --workspace --locked || die "cargo check failed"
 
   log "  vue-tsc --noEmit"
-  run bash -c "cd desktop && npx vue-tsc --noEmit" || die "typecheck failed"
+  run bash -c "cd desktop && bun run typecheck" || die "typecheck failed"
 
   log "  vitest run"
-  run bash -c "cd desktop && npx vitest run" || die "tests failed"
+  run bash -c "cd desktop && bun run test" || die "tests failed"
 
   ok "All checks passed"
 else
@@ -217,7 +241,7 @@ log "Building Tauri app (release)..."
 # without the signing key, and the key stays out of this step; the update
 # tarball is packed and signed separately below. Arguments after `--` go to
 # cargo, and `--locked` builds against the committed Cargo.lock.
-(cd desktop && run npx tauri build --bundles app \
+(cd desktop && run bun run tauri build --bundles app \
   --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked) || die "Tauri build failed"
 ok "Build complete"
 
@@ -265,7 +289,7 @@ log "Signing update tarball..."
 
 if [[ "$DRY_RUN" == "false" ]]; then
   if [[ "$(signer_digest)" != "$SIGNER_DIGEST" ]]; then
-    die "The Tauri CLI in desktop/node_modules or the node binary changed since the checks started; the signing key is not handed to it. Reinstall with: cd desktop && npm ci"
+    die "The Tauri CLI in desktop/node_modules or the bun binary changed since the checks started; the signing key is not handed to it. Reinstall with: cd desktop && bun install --frozen-lockfile"
   fi
   # The key reaches the signer through its environment for this one command,
   # never as an argument, where any local user could read it from `ps`. The
@@ -278,11 +302,10 @@ if [[ "$DRY_RUN" == "false" ]]; then
   if [[ -n "$SIGNING_KEY" ]]; then
     TAURI_SIGNING_PRIVATE_KEY="$SIGNING_KEY" \
       TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$SIGNING_KEY_PASSWORD" \
-      "$NODE_BIN" "$SIGNER_JS" signer sign --app-version "$VERSION" "$TARBALL" >/dev/null
+      run_signer --app-version "$VERSION" "$TARBALL"
   else
     TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$SIGNING_KEY_PASSWORD" \
-      "$NODE_BIN" "$SIGNER_JS" signer sign --app-version "$VERSION" \
-      --private-key-path "$SIGNING_KEY_PATH" "$TARBALL" >/dev/null
+      run_signer --app-version "$VERSION" --private-key-path "$SIGNING_KEY_PATH" "$TARBALL"
   fi
   ok "Signed: $(basename "$SIG_FILE")"
 else
