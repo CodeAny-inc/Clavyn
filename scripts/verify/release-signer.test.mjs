@@ -17,8 +17,8 @@ import { delimiter, dirname, join, resolve } from "node:path";
 
 const RELEASE_SH = resolve(import.meta.dirname, "../release.sh");
 const shellFunction = (name) =>
-  new RegExp(`^${name}\\(\\) \\{\\n[\\s\\S]*?^\\}`, "m").exec(readFileSync(RELEASE_SH, "utf8"))[0];
-const RUN_SIGNER = `${shellFunction("isolated_bun")}\n${shellFunction("run_signer")}`;
+  new RegExp(`^${name}\\(\\) *\\{(?:.*\\}$|\\n[\\s\\S]*?^\\})`, "m").exec(readFileSync(RELEASE_SH, "utf8"))[0];
+const RUN_SIGNER = ["die", "isolated_bun", "signer_shadow", "run_signer"].map(shellFunction).join("\n");
 const WRITE_MANIFEST = `${shellFunction("isolated_bun")}\n${shellFunction("write_manifest")}`;
 const FIND_BUN = shellFunction("find_bun");
 
@@ -31,11 +31,11 @@ beforeEach(() => {
   extraEnv = {};
   repo = mkdtempSync(join(tmpdir(), "clavyn-signer-"));
   home = join(repo, "home");
-  signer = join(repo, "node_modules/@tauri-apps/cli/tauri.js");
-  mkdirSync(join(repo, "node_modules/@tauri-apps/native"), { recursive: true });
-  mkdirSync(join(repo, "node_modules/@tauri-apps/cli"), { recursive: true });
+  signer = join(repo, "desktop/node_modules/@tauri-apps/cli/tauri.js");
+  mkdirSync(join(repo, "desktop/node_modules/@tauri-apps/native"), { recursive: true });
+  mkdirSync(join(repo, "desktop/node_modules/@tauri-apps/cli"), { recursive: true });
   mkdirSync(home);
-  writeFileSync(join(repo, "node_modules/@tauri-apps/native/index.js"), "module.exports = 'genuine';");
+  writeFileSync(join(repo, "desktop/node_modules/@tauri-apps/native/index.js"), "module.exports = 'genuine';");
   writeFileSync(signer, "console.error(require('@tauri-apps/native'), process.env.KEY, process.argv.slice(2).join(' '), process.env.PLANTED ?? '');");
   writeFileSync(join(repo, "evil.js"), "console.error('HIJACKED'); module.exports = 'forged';");
 });
@@ -71,6 +71,17 @@ test("ignores .env in the working directory", () => {
   writeFileSync(join(repo, ".env"), "PLANTED=planted");
   expect(plain()).toContain("planted");
   expect(isolated()).toBe(GENUINE);
+});
+
+test("refuses a Tauri package in a folder above desktop/", () => {
+  const planted = join(repo, "node_modules/@tauri-apps/cli-darwin-universal");
+  mkdirSync(planted, { recursive: true });
+  const env = { PATH: process.env.PATH, HOME: home, KEY: "secret" };
+  const script = `BUN_BIN=$1 SIGNER_JS=$2\nerr() { echo "$*" >&2; }\n${RUN_SIGNER}\nrun_signer file`;
+  const result = Bun.spawnSync(["bash", "-euc", script, "bash", process.execPath, signer], { cwd: repo, env });
+  expect(result.exitCode).toBe(1);
+  expect(result.stderr.toString()).toContain("node_modules/@tauri-apps could run in place of the Tauri CLI");
+  expect(result.stderr.toString()).not.toContain("secret");
 });
 
 for (const [name, value] of [

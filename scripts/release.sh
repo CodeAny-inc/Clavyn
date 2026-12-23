@@ -128,17 +128,34 @@ signer_digest() {
 # the working directory, follows `paths` in the tsconfig.json files above a
 # module, keeps transpiled sources in a per-user cache and downloads missing
 # packages. None of that is digested and code run by the build can write all of
-# it, so each is switched off here and the command starts from `/`. BUN_OPTIONS
-# and the BUN_INSPECT variables can load code too, so they are dropped.
+# it, so each is switched off here and the command starts from `/`. BUN_OPTIONS,
+# NODE_PATH and the BUN_INSPECT variables can load code too, so they are dropped.
 # scripts/verify/release-signer.test.mjs covers this.
 isolated_bun() {
-  (cd / && unset BUN_OPTIONS BUN_INSPECT BUN_INSPECT_PRELOAD \
+  (cd / && unset BUN_OPTIONS NODE_PATH BUN_INSPECT BUN_INSPECT_PRELOAD \
     && BUN_RUNTIME_TRANSPILER_CACHE_PATH=0 \
     "$BUN_BIN" --config=/dev/null --no-env-file --tsconfig-override=/dev/null --no-install "$@")
 }
 
+# Prints the first node_modules/@tauri-apps folder above desktop/, if any. The
+# CLI first asks for a native package that is not installed
+# (`cli-darwin-universal`), and that lookup goes on in every parent folder,
+# outside the digest.
+signer_shadow() {
+  local dir
+  dir="$(cd "$(dirname "$SIGNER_JS")/../../../.." && pwd -P)"
+  until [[ -e "${dir%/}/node_modules/@tauri-apps" ]]; do
+    [[ "$dir" != / ]] || return 0
+    dir="$(dirname "$dir")"
+  done
+  echo "${dir%/}/node_modules/@tauri-apps"
+}
+
 # Runs the Tauri signer, the one command that sees the key.
 run_signer() {
+  local shadow
+  shadow="$(signer_shadow)"
+  [[ -z "$shadow" ]] || die "$shadow could run in place of the Tauri CLI in desktop/; the signing key is not handed to it. Remove that folder"
   isolated_bun "$SIGNER_JS" signer sign "$@" >/dev/null
 }
 

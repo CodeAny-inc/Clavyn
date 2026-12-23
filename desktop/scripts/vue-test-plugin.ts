@@ -42,7 +42,7 @@ function compile(path: string, source: string) {
     compilerOptions: { bindingMetadata: script.bindings, expressionPlugins: ["typescript"] },
   });
   if (render.errors.length) throw new Error(`${path}: ${String(render.errors[0])}`);
-  return [
+  const code = [
     script.content,
     render.code.replace(/^export function render/m, "function render"),
     "component.render = render;",
@@ -50,6 +50,17 @@ function compile(path: string, source: string) {
     `component.__file = ${JSON.stringify(path)};`,
     "export default component;",
   ].filter(Boolean).join("\n");
+  return { code, deps: script.deps ?? [] };
+}
+
+// Props can have types from other files, which decide how Vue checks and casts
+// them. Those files and their digest are the first line of a cached result.
+const digest = (files: string[]) => sha256(...files.map(file => readFileSync(file, "utf8")));
+function readCached(file: string) {
+  const cached = readFileSync(file, "utf8");
+  const { deps, hash } = JSON.parse(cached.slice(2, cached.indexOf("\n")));
+  if (digest(deps) !== hash) throw new Error("outdated");
+  return cached;
 }
 
 plugin({
@@ -61,9 +72,10 @@ plugin({
       // compiler starts over for each of them.
       const cached = join(CACHE, `${sha256(VERSION, path, source)}.ts`);
       try {
-        return { contents: readFileSync(cached, "utf8"), loader: "ts" };
+        return { contents: readCached(cached), loader: "ts" };
       } catch {
-        const contents = compile(path, source);
+        const { code, deps } = compile(path, source);
+        const contents = `//${JSON.stringify({ deps, hash: digest(deps) })}\n${code}`;
         mkdirSync(CACHE, { recursive: true });
         // Test files run in parallel: a rename never shows a half-written file.
         const partial = `${cached}.${process.pid}`;
