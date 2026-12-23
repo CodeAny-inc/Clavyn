@@ -10,7 +10,11 @@
 - `cargo test -p clavyn-core` once tests are added.
 - Tauri build: `cd desktop && bun run tauri build`.
 - Frontend typecheck: `cd desktop && bun run typecheck`.
-- Frontend unit tests: `cd desktop && bun run test` (Vitest).
+- Frontend unit tests: `cd desktop && bun run test`, or
+  `bun run test src/lib/appearance.test.ts` for some files. It runs `bun test` with
+  fresh modules per file, which the tests rely on, so a bare `bun test` fails.
+  Tests import from `"vitest"`, which is a module inside Bun 1.5, not a
+  package. `desktop/scripts/vue-test-plugin.ts` compiles the `.vue` files.
 - Browser regression suite: `cd desktop/e2e && bun run test` (Playwright + tauri-fixture.js mock).
 - **UI verification with the agent CLI** — see "Agent UI verification" below.
 - **Comment hygiene check** — `bun scripts/verify/check-comments.mjs` before
@@ -488,7 +492,7 @@ workflow — fix every finding before considering a task done.
 - Run the full verification suite and record the results in the
   PR's test-plan checklist:
   1. `cd desktop && bun run typecheck` — typecheck
-  2. `cd desktop && bun run test` — unit tests (Vitest)
+  2. `cd desktop && bun run test` — unit tests (`bun test`)
   3. `cd desktop/e2e && UI_RECORD=0 bun run test` — browser UI tests (Playwright)
   4. `bun scripts/verify/check-comments.mjs` — comment hygiene
   5. `bun scripts/verify/control-clavyn.mjs doctor --pretty` — harness health

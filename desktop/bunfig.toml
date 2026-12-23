@@ -1,3 +1,9 @@
 [run]
-# Tools whose shebang says node (vite, vitest, tauri) run on Bun.
+# Tools whose shebang says node (vite, vue-tsc, tauri) run on Bun.
 bun = true
+
+[test]
+root = "src"
+environment = "happy-dom"
+# The plugin compiles .vue files; the setup file mocks the Tauri IPC.
+preload = ["./scripts/vue-test-plugin.ts", "./src/test/setup.ts"]

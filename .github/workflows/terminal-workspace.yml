@@ -51,13 +51,13 @@ jobs:
         # Matches the e2e install below: package install scripts are arbitrary
         # code from the pull request, and nothing in this tree needs them.
         run: bun install --frozen-lockfile --ignore-scripts
-      - name: Typecheck, unit tests and production build
+      - name: Production build
         working-directory: desktop
+        # Goes into the uploaded artifact. `frontend-build` in ci.yml runs the
+        # typecheck and the unit tests on every pull request this job runs on.
         run: |
           set -o pipefail
           mkdir -p ui-test-results
-          bun run typecheck 2>&1 | tee ui-test-results/typecheck.log
-          bun run test 2>&1 | tee ui-test-results/unit-tests.log
           bun run build 2>&1 | tee ui-test-results/build.log
       - name: Install isolated, pinned browser tooling
         run: |

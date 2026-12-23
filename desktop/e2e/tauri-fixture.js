@@ -105,7 +105,7 @@
       if (command === "connect_ssh" || command === "create_local_terminal") {
         const id = args.sessionId;
         const host = args.host ?? state.hostById(args.hostId);
-        // The backend and the Vitest mock both fail an SSH connect whose host
+        // The backend and the unit-test mock both fail an SSH connect whose host
         // id resolves to nothing. Without this a pane that sent the wrong id
         // would connect as the mocked local transport, and a test that only
         // waits for data-connected would still pass.

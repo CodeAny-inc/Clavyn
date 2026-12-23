@@ -181,7 +181,7 @@ single source of truth for how the project is built, tested, and released.
    cargo check --workspace                    # after core changes
    cargo test -p clavyn-core                  # core tests
    cd desktop && bun run typecheck            # frontend typecheck
-   cd desktop && bun run test                 # Vitest unit tests
+   cd desktop && bun run test                 # unit tests
    cd desktop/e2e && bun run test             # Playwright regression suite
    bun scripts/verify/control-clavyn.mjs doctor --pretty   # UI verification
    bun scripts/verify/check-comments.mjs --pretty          # comment hygiene

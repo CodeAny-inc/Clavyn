@@ -34,7 +34,7 @@ jobs:
   # requests raised from a branch of this repository. A pull request from a
   # fork always lands on a GitHub-hosted runner, whatever the variable says:
   # these jobs execute code from the pull request (build.rs during
-  # `cargo check`, package install scripts, `vite.config.ts`, Vitest suites).
+  # `cargo check`, package install scripts, `vite.config.ts`, unit tests).
   # An ephemeral runner contains that; a persistent one hands the author a
   # foothold that outlives the job.
   #
