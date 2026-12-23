@@ -123,19 +123,39 @@ signer_digest() {
   } | "${SHA256[@]}"
 }
 
-# Runs the Tauri signer, the one command that sees the key. By default Bun
-# reads bunfig.toml (whose `preload` runs code) and .env from the working
-# directory, follows `paths` in the tsconfig.json files above a module, keeps
-# transpiled sources in a per-user cache and downloads missing packages. None
-# of that is digested and code run by the build can write all of it, so each is
-# switched off here and the command starts from `/`. BUN_OPTIONS and the
-# BUN_INSPECT variables can load code too, so the signer does not get them.
+# Runs Bun with nothing from the working tree loaded beside the given program.
+# By default Bun reads bunfig.toml (whose `preload` runs code) and .env from
+# the working directory, follows `paths` in the tsconfig.json files above a
+# module, keeps transpiled sources in a per-user cache and downloads missing
+# packages. None of that is digested and code run by the build can write all of
+# it, so each is switched off here and the command starts from `/`. BUN_OPTIONS
+# and the BUN_INSPECT variables can load code too, so they are dropped.
 # scripts/verify/release-signer.test.mjs covers this.
-run_signer() {
+isolated_bun() {
   (cd / && unset BUN_OPTIONS BUN_INSPECT BUN_INSPECT_PRELOAD \
     && BUN_RUNTIME_TRANSPILER_CACHE_PATH=0 \
-    "$BUN_BIN" --config=/dev/null --no-env-file --tsconfig-override=/dev/null --no-install \
-    "$SIGNER_JS" signer sign "$@" >/dev/null)
+    "$BUN_BIN" --config=/dev/null --no-env-file --tsconfig-override=/dev/null --no-install "$@")
+}
+
+# Runs the Tauri signer, the one command that sees the key.
+run_signer() {
+  isolated_bun "$SIGNER_JS" signer sign "$@" >/dev/null
+}
+
+# Writes the update manifest to $LJ_OUT. Every value arrives through the
+# environment and leaves through JSON.stringify, so quotes or newlines in
+# --notes stay data and cannot alter the manifest's structure.
+write_manifest() {
+  isolated_bun -e '
+    const env = process.env;
+    const manifest = {
+      version: env.LJ_VERSION,
+      notes: env.LJ_NOTES,
+      pub_date: env.LJ_PUB_DATE,
+      platforms: { [env.LJ_PLATFORM]: { signature: env.LJ_SIGNATURE, url: env.LJ_URL } },
+    };
+    await Bun.write(env.LJ_OUT, JSON.stringify(manifest, null, 2));
+  '
 }
 
 # Prints the path of the bun binary behind the `bun` command. This call starts
@@ -225,7 +245,7 @@ if [[ "$SKIP_CHECKS" == "false" ]]; then
   log "  vue-tsc --noEmit"
   run bash -c "cd desktop && bun run typecheck" || die "typecheck failed"
 
-  log "  vitest run"
+  log "  bun test"
   run bash -c "cd desktop && bun run test" || die "tests failed"
 
   ok "All checks passed"
@@ -317,9 +337,6 @@ fi
 log "Generating latest.json..."
 
 if [[ "$DRY_RUN" == "false" ]]; then
-  # Every value reaches Python through the environment and leaves through
-  # json.dump, so quotes or newlines in --notes stay data and cannot alter
-  # the manifest's structure.
   LJ_VERSION="$VERSION" \
   LJ_NOTES="${CUSTOM_NOTES:-Release $VERSION}" \
   LJ_PUB_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
@@ -327,24 +344,7 @@ if [[ "$DRY_RUN" == "false" ]]; then
   LJ_SIGNATURE="$(cat "$SIG_FILE")" \
   LJ_URL="https://github.com/$REPO/releases/download/$TAG/$(basename "$TARBALL")" \
   LJ_OUT="$LATEST_JSON" \
-  python3 -I - <<'PY'
-import json, os
-
-env = os.environ
-data = {
-    "version": env["LJ_VERSION"],
-    "notes": env["LJ_NOTES"],
-    "pub_date": env["LJ_PUB_DATE"],
-    "platforms": {
-        env["LJ_PLATFORM"]: {
-            "signature": env["LJ_SIGNATURE"],
-            "url": env["LJ_URL"],
-        }
-    },
-}
-with open(env["LJ_OUT"], "w") as f:
-    json.dump(data, f, indent=2)
-PY
+  write_manifest
   ok "latest.json generated"
 else
   echo "  [dry-run] would generate latest.json"

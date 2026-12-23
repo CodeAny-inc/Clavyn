@@ -214,9 +214,8 @@ jobs:
       # The comment scanner reads source line by line and reports success on
       # any file it fails to parse, so a broken scanner is indistinguishable
       # from a clean tree. Its own tests run first, and gate.
-      - name: Test comment hygiene scanner
-        run: bun test ./scripts/verify/check-comments.test.mjs
-      - name: Test signer isolation in the release script
-        run: bun test ./scripts/verify/release-signer.test.mjs
+      # The same folder holds the tests of the signer isolation in release.sh.
+      - name: Test the comment hygiene scanner and the release script
+        run: bun test ./scripts/verify
       - name: Comment hygiene
         run: bun scripts/verify/check-comments.mjs --pretty

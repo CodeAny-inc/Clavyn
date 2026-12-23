@@ -20,7 +20,8 @@
   `# review-by: YYYY-MM-DD` comment; the check fails once a date is reached, so
   no `cargo audit` suppression can sit there unexamined.
 - **Signer isolation** — `bun test ./scripts/verify/release-signer.test.mjs`
-  after touching `run_signer` in `scripts/release.sh`.
+  after touching `isolated_bun`, `run_signer`, `find_bun` or `write_manifest`
+  in `scripts/release.sh`.
 
 ## Agent UI verification
 

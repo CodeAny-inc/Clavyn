@@ -7,7 +7,8 @@
 // updater signing key. Files outside that digest must not be able to run code
 // in the signer process, so each test plants one that Bun honours by default,
 // first confirms that it does run code in a plain `bun` call, and then expects
-// the real `run_signer` function to ignore it.
+// the real `run_signer` function to ignore it. The update manifest is written
+// by the same isolated Bun.
 
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -17,7 +18,8 @@ import { delimiter, dirname, join, resolve } from "node:path";
 const RELEASE_SH = resolve(import.meta.dirname, "../release.sh");
 const shellFunction = (name) =>
   new RegExp(`^${name}\\(\\) \\{\\n[\\s\\S]*?^\\}`, "m").exec(readFileSync(RELEASE_SH, "utf8"))[0];
-const RUN_SIGNER = shellFunction("run_signer");
+const RUN_SIGNER = `${shellFunction("isolated_bun")}\n${shellFunction("run_signer")}`;
+const WRITE_MANIFEST = `${shellFunction("isolated_bun")}\n${shellFunction("write_manifest")}`;
 const FIND_BUN = shellFunction("find_bun");
 
 let repo;
@@ -98,4 +100,26 @@ test("finds the bun binary without running the repository's bunfig.toml", () => 
   const bin = (...command) => Bun.spawnSync(command, { cwd: repo, env }).stdout.toString().trim();
   expect(bin("bun", "-p", "process.execPath")).toBe("/forged/bun");
   expect(bin("bash", "-euc", `${FIND_BUN}\nfind_bun`)).toBe(process.execPath);
+});
+
+test("writes the update manifest from the environment alone", async () => {
+  writeFileSync(join(repo, "bunfig.toml"), 'preload = ["./evil.js"]');
+  const out = join(repo, "latest.json");
+  const notes = 'Fixed "quotes", \\ and\nnew lines, $(id) `id`, é ✓", "version": "9.9.9';
+  extraEnv = {
+    LJ_VERSION: "1.2.3",
+    LJ_NOTES: notes,
+    LJ_PUB_DATE: "2030-01-02T03:04:05Z",
+    LJ_PLATFORM: "darwin-aarch64",
+    LJ_SIGNATURE: "c2lnbmF0dXJl",
+    LJ_URL: "https://example.com/app.tar.gz",
+    LJ_OUT: out,
+  };
+  expect(run("bash", "-euc", `BUN_BIN=$1\n${WRITE_MANIFEST}\nwrite_manifest`, "bash", process.execPath)).toBe("");
+  expect(await Bun.file(out).json()).toStrictEqual({
+    version: "1.2.3",
+    notes,
+    pub_date: "2030-01-02T03:04:05Z",
+    platforms: { "darwin-aarch64": { signature: "c2lnbmF0dXJl", url: "https://example.com/app.tar.gz" } },
+  });
 });

@@ -26,7 +26,7 @@ const chromiumPath = process.env.CHROMIUM_EXECUTABLE_PATH ?? null;
 const LINK_URL = "https://example.test/docs/terminal";
 const LINK_TEXT = "Clavyn terminal docs";
 
-const sleep = ms => new Promise(r => setTimeout(r, ms));
+const { sleep } = Bun;
 let allPass = true;
 function check(name, pass, detail = "") {
   if (!pass) allPass = false;

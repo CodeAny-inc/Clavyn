@@ -21,7 +21,7 @@ const pw = require(require.resolve("playwright", { paths: [E2E_DIR] }));
 const URL = process.env.CLAVYN_URL ?? "http://127.0.0.1:1420";
 const chromiumPath = process.env.CHROMIUM_EXECUTABLE_PATH ?? null;
 
-function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+const { sleep } = Bun;
 
 async function openTerminal(page) {
   await page.evaluate(() => {

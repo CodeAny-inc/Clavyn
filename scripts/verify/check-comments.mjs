@@ -18,7 +18,6 @@
 //
 // Output: one JSON object on stdout. Errors include a `remedy` field.
 
-import { execSync } from "node:child_process";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -283,12 +282,9 @@ function discoverFiles(paths) {
 
 function gitStagedFiles() {
   try {
-    const out = execSync("git diff --cached --name-only --diff-filter=ACM", {
-      cwd: ROOT,
-      encoding: "utf8",
-      stdio: ["pipe", "pipe", "pipe"],
-    });
-    return out
+    const git = Bun.spawnSync(["git", "diff", "--cached", "--name-only", "--diff-filter=ACM"], { cwd: ROOT });
+    return git.stdout
+      .toString()
       .split(/\r?\n/)
       .map((l) => l.trim())
       .filter(Boolean)
