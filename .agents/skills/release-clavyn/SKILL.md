@@ -144,8 +144,8 @@ Do not amend or force-push the tagged release commit.
 
 - `scripts/release.sh` prompts interactively (`read`) on a dirty tree —
   commit first or use `--dry-run` to preview.
-- `release.sh --notes` content is embedded into `latest.json` via a Python
-  triple-quoted string — never put `'''` in notes.
+- `release.sh --notes` text goes into `latest.json` through `JSON.stringify`,
+  so quotes and newlines in it are safe.
 - `createUpdaterArtifacts: true` in `tauri.conf.json` is what makes a local
   `scripts/release.sh` build produce the signed `.app.tar.gz`/installer `.sig`
   files — do not disable it there. CI turns it off only inside the `build`
