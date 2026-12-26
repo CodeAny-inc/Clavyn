@@ -824,6 +824,7 @@ function selectAction(id: string) {
 </template>
 
 <style scoped>
+@reference "../styles.css";
 .terminal-pane { background: var(--terminal-background); transition: box-shadow 180ms ease-out, opacity 160ms ease-out; }
 .pane-dragging { opacity: 0.5; }
 /* Drop previews sit on the terminal surface, which is dark in both themes, so
@@ -840,13 +841,13 @@ function selectAction(id: string) {
 .terminal-pane :deep(.xterm) { padding: 8px 8px 6px 14px; }
 .pane-status-dot { @apply size-1.5 shrink-0 rounded-full; background: var(--terminal-ink-muted); opacity: 0.6; }
 .pane-status-dot-live { background: #8fbf8f; opacity: 1; }
-.pane-button { @apply flex size-8 items-center justify-center rounded-md text-current disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#948f84]; transition: background-color 120ms ease-out, color 120ms ease-out; }
+.pane-button { @apply flex size-8 items-center justify-center rounded-md text-current disabled:opacity-40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#948f84]; transition: background-color 120ms ease-out, color 120ms ease-out; }
 .pane-button:hover { background: color-mix(in srgb, var(--terminal-ink) 9%, transparent); color: var(--terminal-ink); }
 .pane-button[aria-pressed="true"] { background: color-mix(in srgb, var(--terminal-ink) 16%, transparent); color: var(--terminal-ink); }
 .pane-notice { @apply flex shrink-0 items-center gap-2 px-3.5 py-2 text-xs; background: var(--terminal-chrome); color: var(--terminal-ink); box-shadow: inset 0 -1px var(--terminal-seam); }
-.pane-notice-action { @apply shrink-0 rounded px-1.5 py-0.5 font-medium underline-offset-2 hover:underline disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#948f84]; color: #e2c88e; }
+.pane-notice-action { @apply shrink-0 rounded px-1.5 py-0.5 font-medium underline-offset-2 hover:underline disabled:opacity-50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#948f84]; color: #e2c88e; }
 .pane-search { @apply absolute right-2 top-11 z-40 flex max-w-[calc(100%-16px)] flex-wrap items-center gap-1 rounded-md p-1; background: var(--terminal-chrome-active); color: var(--terminal-ink); box-shadow: inset 0 0 0 1px var(--terminal-seam), 0 6px 14px -8px rgb(0 0 0 / 0.7); }
-.pane-search-input { @apply h-7 w-36 min-w-0 bg-transparent px-2 text-xs outline-none; color: var(--terminal-ink); }
+.pane-search-input { @apply h-7 w-36 min-w-0 bg-transparent px-2 text-xs outline-hidden; color: var(--terminal-ink); }
 .pane-search-input::placeholder { color: var(--terminal-ink-muted); }
 /* Directional drop zones: four edges split the pane, the center swaps it.
    The overlay never captures pointer events so dragover/drop reach the pane.

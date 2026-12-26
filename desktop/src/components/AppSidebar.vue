@@ -87,12 +87,13 @@ function navigate(view: string) { emit("navigate", view); ui.closeMobileSidebar(
 </template>
 
 <style scoped>
+@reference "../styles.css";
 .app-sidebar { @apply fixed inset-y-0 left-0 z-50 flex w-[252px] shrink-0 -translate-x-full flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground md:relative md:translate-x-0; }
 .sidebar-open { @apply translate-x-0; }
 .sidebar-collapsed { @apply md:w-[60px]; }
 .sidebar-brand { @apply flex h-11 shrink-0 items-center gap-2 px-3; }
-.sidebar-search { @apply flex h-9 w-full items-center gap-2 rounded-md border border-sidebar-border px-2.5 text-xs text-muted-foreground hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring; }
-.sidebar-link { @apply mb-0.5 flex h-9 w-full items-center gap-2.5 rounded-md px-2 text-[13px] text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring; }
+.sidebar-search { @apply flex h-9 w-full items-center gap-2 rounded-md border border-sidebar-border px-2.5 text-xs text-muted-foreground hover:bg-sidebar-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring; }
+.sidebar-link { @apply mb-0.5 flex h-9 w-full items-center gap-2.5 rounded-md px-2 text-[13px] text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring; }
 .sidebar-link-active { @apply bg-sidebar-accent text-sidebar-accent-foreground font-medium; }
 @media (min-width: 768px) { .sidebar-collapsed .sidebar-link, .sidebar-collapsed .sidebar-search { justify-content: center; padding-left: 0; padding-right: 0; } }
 </style>

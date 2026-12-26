@@ -1,6 +1,12 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Class names come from the `content` list in the config file. Automatic
+   detection is off because it would also read the test files, and a class name
+   mentioned in an assertion would then ship in the production stylesheet. */
+@import "tailwindcss" source(none);
+@config "../tailwind.config.js";
+
+/* Hover styles apply on every device. By default Tailwind limits them to a
+   primary pointer that can hover, which leaves out laptops in tablet mode. */
+@custom-variant hover (&:hover);
 
 /* Theme tokens live outside @layer base so Tailwind always emits them
    (putting :root/.dark custom properties inside @layer base caused the
@@ -80,7 +86,13 @@
 }
 
 @layer base {
-  * { @apply border-border; }
+  *, ::before, ::after, ::backdrop, ::file-selector-button { @apply border-border; }
+  /* Preflight clears the margin that centers a modal dialog, gives buttons the
+     arrow cursor and tints placeholders with the text color. The app relies on
+     the browser's centering, the pointer cursor and a neutral placeholder. */
+  dialog { margin: auto; }
+  button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+  ::placeholder { color: var(--color-gray-400); }
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
@@ -98,7 +110,7 @@
 ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.4); }
 .xterm-viewport { background-color: var(--terminal-background) !important; }
 .xterm .xterm-screen { padding: 4px; }
-.focus-ring { @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background; }
+.focus-ring { @apply outline-hidden ring-2 ring-ring ring-offset-2 ring-offset-background; }
 @media (min-resolution: 2dppx) { .hairline { border-width: 0.5px; } }
 @media (max-width: 640px) { .xterm .xterm-screen { padding: 2px; } }
 .overflow-y-auto { scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }

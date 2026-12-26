@@ -313,14 +313,14 @@ async function browseForKeyFile() {
         <div class="flex gap-1 p-1 rounded-md bg-muted">
           <button
             class="flex-1 h-7 rounded text-[12px] font-medium transition-colors duration-100"
-            :class="!addForm.import ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'"
+            :class="!addForm.import ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground'"
             @click="addForm.import = false"
           >
             Generate
           </button>
           <button
             class="flex-1 h-7 rounded text-[12px] font-medium transition-colors duration-100"
-            :class="addForm.import ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'"
+            :class="addForm.import ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground'"
             @click="addForm.import = true"
           >
             Import

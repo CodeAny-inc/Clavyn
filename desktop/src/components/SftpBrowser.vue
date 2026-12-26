@@ -445,7 +445,7 @@ async function upload() {
           <label class="text-[12px] font-medium text-muted-foreground">Host</label>
           <select
             v-model="selectedHostId"
-            class="h-9 cursor-pointer rounded-md border border-border bg-background px-3 text-[13px] text-foreground outline-none transition-colors duration-100 hover:border-muted-foreground/50"
+            class="h-9 cursor-pointer rounded-md border border-border bg-background px-3 text-[13px] text-foreground outline-hidden transition-colors duration-100 hover:border-muted-foreground/50"
           >
             <option value="" disabled>Select a host...</option>
             <option v-for="host in hosts.hosts" :key="host.id" :value="host.id">

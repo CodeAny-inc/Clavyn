@@ -581,14 +581,14 @@ function hostsUsingIdentity(identityId: string): number {
           <div class="flex gap-1 p-1 rounded-md bg-muted">
             <button
               class="flex-1 h-7 rounded text-[12px] font-medium transition-colors duration-100"
-              :class="keyMode === 'select' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'"
+              :class="keyMode === 'select' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground'"
               @click="keyMode = 'select'"
             >
               Select existing
             </button>
             <button
               class="flex-1 h-7 rounded text-[12px] font-medium transition-colors duration-100"
-              :class="keyMode === 'generate' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'"
+              :class="keyMode === 'generate' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground'"
               @click="keyMode = 'generate'"
             >
               <Sparkles class="inline size-3 mr-1" :stroke-width="1.75" />
@@ -596,7 +596,7 @@ function hostsUsingIdentity(identityId: string): number {
             </button>
             <button
               class="flex-1 h-7 rounded text-[12px] font-medium transition-colors duration-100"
-              :class="keyMode === 'import' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'"
+              :class="keyMode === 'import' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground'"
               @click="keyMode = 'import'"
             >
               <Upload class="inline size-3 mr-1" :stroke-width="1.75" />
