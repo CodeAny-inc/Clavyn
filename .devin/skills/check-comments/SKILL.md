@@ -1,7 +1,7 @@
 ---
 name: check-comments
 description: Scan Clavyn source for history/attribution comments that should be documentation instead. Use after writing or editing code to catch comments that narrate history or attribute work and fix them before committing.
-allowed-tools: Bash(node:*) Bash(npm:*) Bash(npx:*) Read Grep Glob Edit
+allowed-tools: Bash(bun:*) Read Grep Glob Edit
 ---
 
 # check-comments — Devin pointer to the canonical Agent Skill
@@ -12,9 +12,9 @@ Devin's own discovery (`.devin/skills/`) finds it.
 
 ## Quick reference
 
-    node scripts/verify/check-comments.mjs --pretty     # scan tracked source
-    node scripts/verify/check-comments.mjs --staged     # only staged files
-    node scripts/verify/check-comments.mjs <path>       # scan a path
+    bun scripts/verify/check-comments.mjs --pretty     # scan tracked source
+    bun scripts/verify/check-comments.mjs --staged     # only staged files
+    bun scripts/verify/check-comments.mjs <path>       # scan a path
 
 ## Full instructions
 

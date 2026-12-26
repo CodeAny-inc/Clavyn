@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // check-comments:skip-file
 // check-comments.mjs — detect history/attribution comments that should be
 // documentation instead. Part of the Clavyn verification workflow.
@@ -10,15 +10,14 @@
 // non-zero so it can gate commits and CI.
 //
 // Usage:
-//   node scripts/verify/check-comments.mjs                 # scan tracked source
-//   node scripts/verify/check-comments.mjs --pretty       # human-readable
-//   node scripts/verify/check-comments.mjs --staged       # only git-staged files
-//   node scripts/verify/check-comments.mjs <path> [path]  # scan specific paths
-//   node scripts/verify/check-comments.mjs --help
+//   bun scripts/verify/check-comments.mjs                 # scan tracked source
+//   bun scripts/verify/check-comments.mjs --pretty       # human-readable
+//   bun scripts/verify/check-comments.mjs --staged       # only git-staged files
+//   bun scripts/verify/check-comments.mjs <path> [path]  # scan specific paths
+//   bun scripts/verify/check-comments.mjs --help
 //
 // Output: one JSON object on stdout. Errors include a `remedy` field.
 
-import { execSync } from "node:child_process";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -283,12 +282,9 @@ function discoverFiles(paths) {
 
 function gitStagedFiles() {
   try {
-    const out = execSync("git diff --cached --name-only --diff-filter=ACM", {
-      cwd: ROOT,
-      encoding: "utf8",
-      stdio: ["pipe", "pipe", "pipe"],
-    });
-    return out
+    const git = Bun.spawnSync(["git", "diff", "--cached", "--name-only", "--diff-filter=ACM"], { cwd: ROOT });
+    return git.stdout
+      .toString()
       .split(/\r?\n/)
       .map((l) => l.trim())
       .filter(Boolean)
@@ -389,11 +385,11 @@ function printHelp() {
       "check-comments.mjs — detect history/attribution comments in Clavyn source",
       "",
       "Usage:",
-      "  node scripts/verify/check-comments.mjs                 scan tracked source",
-      "  node scripts/verify/check-comments.mjs --pretty         human-readable output",
-      "  node scripts/verify/check-comments.mjs --staged         only git-staged files",
-      "  node scripts/verify/check-comments.mjs <path> [path…]   scan specific paths",
-      "  node scripts/verify/check-comments.mjs --help           show this help",
+      "  bun scripts/verify/check-comments.mjs                 scan tracked source",
+      "  bun scripts/verify/check-comments.mjs --pretty         human-readable output",
+      "  bun scripts/verify/check-comments.mjs --staged         only git-staged files",
+      "  bun scripts/verify/check-comments.mjs <path> [path…]   scan specific paths",
+      "  bun scripts/verify/check-comments.mjs --help           show this help",
       "",
       "Comments must document the code as it exists now. They must never narrate",
       "history ('This implements…', 'Added…', 'Changed from X to Y') or attribute",

@@ -17,13 +17,13 @@ Cursor's rules discovery finds it.
 ## Quick reference
 
 ```bash
-node scripts/verify/control-clavyn.mjs doctor --pretty   # always start here
-node scripts/verify/control-clavyn.mjs home
-node scripts/verify/control-clavyn.mjs navigate <view>
-node scripts/verify/control-clavyn.mjs snapshot --pretty
-node scripts/verify/control-clavyn.mjs screenshot /tmp/proof.png
-node scripts/verify/control-clavyn.mjs console --pretty
-node scripts/verify/control-clavyn.mjs stop
+bun scripts/verify/control-clavyn.mjs doctor --pretty   # always start here
+bun scripts/verify/control-clavyn.mjs home
+bun scripts/verify/control-clavyn.mjs navigate <view>
+bun scripts/verify/control-clavyn.mjs snapshot --pretty
+bun scripts/verify/control-clavyn.mjs screenshot /tmp/proof.png
+bun scripts/verify/control-clavyn.mjs console --pretty
+bun scripts/verify/control-clavyn.mjs stop
 ```
 
 ## Full instructions

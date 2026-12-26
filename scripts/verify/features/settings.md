@@ -22,12 +22,12 @@ opens it.
 
 ## Driving it with control-clavyn
 
-    node scripts/verify/control-clavyn.mjs navigate settings
-    node scripts/verify/control-clavyn.mjs snapshot --pretty
-    node scripts/verify/control-clavyn.mjs click --name "Check for updates"
-    node scripts/verify/control-clavyn.mjs wait-settle
-    node scripts/verify/control-clavyn.mjs network-summary --pretty   # check_for_updates call
-    node scripts/verify/control-clavyn.mjs info --pretty               # app version
+    bun scripts/verify/control-clavyn.mjs navigate settings
+    bun scripts/verify/control-clavyn.mjs snapshot --pretty
+    bun scripts/verify/control-clavyn.mjs click --name "Check for updates"
+    bun scripts/verify/control-clavyn.mjs wait-settle
+    bun scripts/verify/control-clavyn.mjs network-summary --pretty   # check_for_updates call
+    bun scripts/verify/control-clavyn.mjs info --pretty               # app version
 
 ## Gotchas
 

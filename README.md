@@ -51,7 +51,7 @@ Clavyn/
   ```sh
   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
   ```
-- **Node.js** 22.12+ (or 24) and npm
+- **[Bun](https://bun.sh)** 1.5.0, the version in `packageManager` in `desktop/package.json`. Node.js isn't needed.
 - **Tauri v2 system dependencies**:
   - macOS: `xcode-select --install`
   - Linux (Debian): `sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev`
@@ -62,9 +62,9 @@ Clavyn/
 ```sh
 # from repo root
 cd desktop
-npm install
-npm run tauri dev    # launches the app with hot reload
-npm run tauri build  # produces installers in target/release/bundle at the repo root
+bun install
+bun run tauri dev    # launches the app with hot reload
+bun run tauri build  # produces installers in target/release/bundle at the repo root
 ```
 
 ## A note on "damaged app" / SmartScreen warnings
@@ -145,7 +145,7 @@ pull requests the community opens.
 ### Reporting bugs and suggesting features
 
 - **Bugs:** Open an issue with the steps to reproduce, your OS, the Clavyn
-  version (`Settings → About` or `node scripts/verify/control-clavyn.mjs info`),
+  version (`Settings → About` or `bun scripts/verify/control-clavyn.mjs info`),
   and any relevant logs. Do **not** include private keys, passphrases, or
   vault contents in reports.
 - **Feature requests:** Open an issue describing the problem you are trying to
@@ -180,11 +180,11 @@ single source of truth for how the project is built, tested, and released.
    ```sh
    cargo check --workspace                    # after core changes
    cargo test -p clavyn-core                  # core tests
-   cd desktop && npx vue-tsc --noEmit         # frontend typecheck
-   cd desktop && npm test                     # Vitest unit tests
-   cd desktop/e2e && npm test                 # Playwright regression suite
-   node scripts/verify/control-clavyn.mjs doctor --pretty   # UI verification
-   node scripts/verify/check-comments.mjs --pretty          # comment hygiene
+   cd desktop && bun run typecheck            # frontend typecheck
+   cd desktop && bun run test                 # unit tests
+   cd desktop/e2e && bun run test             # Playwright regression suite
+   bun scripts/verify/control-clavyn.mjs doctor --pretty   # UI verification
+   bun scripts/verify/check-comments.mjs --pretty          # comment hygiene
    ```
    The comment-hygiene check enforces that code comments document the code
    as it exists now — never narrate history or attribute work. See

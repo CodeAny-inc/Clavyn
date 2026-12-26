@@ -2,12 +2,12 @@
 name: check-comments
 description: Scan Clavyn source for history/attribution comments that should be documentation instead. Use after writing or editing code to catch comments that narrate history ("This implements…", "Added…", "Changed from X to Y") or attribute work ("John asked for this", "per discussion", "PR #5") and fix them before committing. Activates on prompts about comment hygiene, code comments, history comments, or pre-commit checks.
 license: GPL-3.0-or-later. LICENSE has complete terms
-compatibility: Requires Node.js. Designed for any Agent Skills-compatible agent (VS Code, Copilot, Claude Code, Cursor, Codex, Gemini CLI, Goose, OpenHands, Devin, etc.).
+compatibility: Requires Bun. Designed for any Agent Skills-compatible agent (VS Code, Copilot, Claude Code, Cursor, Codex, Gemini CLI, Goose, OpenHands, Devin, etc.).
 metadata:
   author: CodeAny-inc
   version: "1.0"
   repository: https://github.com/CodeAny-inc/Clavyn
-allowed-tools: Bash(node:*) Bash(npm:*) Bash(npx:*) Read Grep Glob Edit
+allowed-tools: Bash(bun:*) Read Grep Glob Edit
 ---
 
 # check-comments — comment hygiene verification skill for Clavyn
@@ -43,11 +43,11 @@ or a story about how the code got here.
 
 ## The scanner
 
-    node scripts/verify/check-comments.mjs                 # scan tracked source
-    node scripts/verify/check-comments.mjs --pretty         # human-readable
-    node scripts/verify/check-comments.mjs --staged         # only git-staged files
-    node scripts/verify/check-comments.mjs <path> [path…]   # scan specific paths
-    node scripts/verify/check-comments.mjs --help
+    bun scripts/verify/check-comments.mjs                 # scan tracked source
+    bun scripts/verify/check-comments.mjs --pretty         # human-readable
+    bun scripts/verify/check-comments.mjs --staged         # only git-staged files
+    bun scripts/verify/check-comments.mjs <path> [path…]   # scan specific paths
+    bun scripts/verify/check-comments.mjs --help
 
 Scans `.rs`, `.ts`, `.tsx`, `.vue`, `.js`, `.mjs` files under `core/`,
 `desktop/src/`, `desktop/src-tauri/src/`, and `scripts/verify/`. Prints one
@@ -59,14 +59,14 @@ telling you how to fix it.
 
 When you have written or edited code in Clavyn, work in this order:
 
-1. **Run the scanner.** `node scripts/verify/check-comments.mjs --pretty`
+1. **Run the scanner.** `bun scripts/verify/check-comments.mjs --pretty`
    (or `--staged` to check only what you are about to commit).
 2. **Read each finding.** It shows the file, line, the comment, the matched
    pattern, the confidence (`high` or `medium`), and a `remedy`.
 3. **Fix every finding.** Rewrite the comment as present-tense documentation
    of current behavior, or delete it. Do not leave history comments in the
    codebase — fix them before considering the task done.
-4. **Re-run to confirm clean.** `node scripts/verify/check-comments.mjs`
+4. **Re-run to confirm clean.** `bun scripts/verify/check-comments.mjs`
    must exit `0` before committing.
 
 ### Fixing violations
@@ -111,4 +111,4 @@ violations.
 - Tracking references (PR/Issue/JIRA/CVE numbers) belong in commit messages
   and PR descriptions, never in source comments.
 - See `AGENTS.md` "Comment hygiene (enforced)" for the full policy.
-- Full CLI docs: `node scripts/verify/check-comments.mjs --help`.
+- Full CLI docs: `bun scripts/verify/check-comments.mjs --help`.

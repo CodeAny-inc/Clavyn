@@ -15,7 +15,7 @@ file is a condensed pointer to the canonical instructions.
 ## Quick reference
 
 ```bash
-cd desktop && npm run tauri dev                  # real WKWebView build
+cd desktop && bun run tauri dev                  # real WKWebView build
 cliclick dd:X,Y w:300 dm:X,Y w:150 du:X,Y        # REAL drag (dm: not m:)
 screencapture -x /tmp/shot.png                    # screenshot (Retina: px = 2x pt)
 osascript -e 'tell application "System Events" to ...'  # AX tree, frontmost, window pos

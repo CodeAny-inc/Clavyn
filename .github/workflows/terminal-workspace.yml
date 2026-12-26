@@ -43,24 +43,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: desktop/package-lock.json
+          bun-version-file: desktop/package.json
       - name: Install application dependencies
         working-directory: desktop
         # Matches the e2e install below: package install scripts are arbitrary
         # code from the pull request, and nothing in this tree needs them.
-        run: npm ci --ignore-scripts
-      - name: Typecheck, unit tests and production build
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Production build
         working-directory: desktop
+        # Goes into the uploaded artifact. `frontend-build` in ci.yml runs the
+        # typecheck and the unit tests on every pull request this job runs on.
         run: |
           set -o pipefail
           mkdir -p ui-test-results
-          npx vue-tsc --noEmit 2>&1 | tee ui-test-results/typecheck.log
-          npm test 2>&1 | tee ui-test-results/unit-tests.log
-          npm run build 2>&1 | tee ui-test-results/build.log
+          bun run build 2>&1 | tee ui-test-results/build.log
       - name: Install isolated, pinned browser tooling
         run: |
           # Work around the transient Google Chrome apt metadata issue only on
@@ -96,12 +94,13 @@ jobs:
               path.write_text(updated + ('\n' if updated else ''))
           PY
           fi
-          npm ci --prefix desktop/e2e --ignore-scripts --no-audit --no-fund
+          cd desktop/e2e
+          bun install --frozen-lockfile --ignore-scripts
           # Retry browser install as a safety net — the --with-deps flag runs
           # apt-get update internally, which can still transiently fail on
           # other upstream apt mirrors.
           for attempt in 1 2 3; do
-            if desktop/e2e/node_modules/.bin/playwright install --with-deps chromium; then
+            if bun run playwright install --with-deps chromium; then
               exit 0
             fi
             echo "Attempt $attempt failed, retrying in 5s..."
@@ -110,7 +109,7 @@ jobs:
           exit 1
       - name: Start application
         run: |
-          (cd desktop && npm run dev -- --host 127.0.0.1 > "$RUNNER_TEMP/terminal-vite.log" 2>&1) &
+          (cd desktop && bun run dev --host 127.0.0.1 > "$RUNNER_TEMP/terminal-vite.log" 2>&1) &
           for attempt in $(seq 1 60); do
             if curl --fail --silent http://127.0.0.1:1420 > /dev/null; then
               exit 0
@@ -125,7 +124,8 @@ jobs:
           UI_RESULTS: ${{ github.workspace }}/desktop/ui-test-results
           UI_RECORD: '1'
           UI_SLOW_MO: '100'
-        run: npm test --prefix desktop/e2e
+        working-directory: desktop/e2e
+        run: bun run test
       - name: Prepare reviewable MP4 recordings
         if: always()
         continue-on-error: true

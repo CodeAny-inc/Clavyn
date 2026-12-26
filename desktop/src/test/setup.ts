@@ -1,5 +1,4 @@
-import { vi, beforeAll, afterEach } from "vitest";
-import "@testing-library/jest-dom/vitest";
+import { vi, afterEach } from "vitest";
 import { answerConfirmation } from "../composables/useConfirm";
 
 // Existing component tests assert full endpoint strings (identity resolution,

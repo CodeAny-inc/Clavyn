@@ -22,11 +22,11 @@ Linux and Windows plain `Ctrl+<key>` belongs to the shell (`Ctrl+F`, `Ctrl+K`,
 
 ## Driving it with control-clavyn
 
-    node scripts/verify/control-clavyn.mjs press "Control+KeyK"     # open palette
-    node scripts/verify/control-clavyn.mjs press "Control+Comma"    # go to settings
-    node scripts/verify/control-clavyn.mjs press "Control+KeyN"     # new terminal tab
-    node scripts/verify/control-clavyn.mjs press "Escape"           # close palette / exit fullscreen
-    node scripts/verify/control-clavyn.mjs info --pretty            # confirm current view
+    bun scripts/verify/control-clavyn.mjs press "Control+KeyK"     # open palette
+    bun scripts/verify/control-clavyn.mjs press "Control+Comma"    # go to settings
+    bun scripts/verify/control-clavyn.mjs press "Control+KeyN"     # new terminal tab
+    bun scripts/verify/control-clavyn.mjs press "Escape"           # close palette / exit fullscreen
+    bun scripts/verify/control-clavyn.mjs info --pretty            # confirm current view
 
 ## Gotchas
 

@@ -18,11 +18,11 @@ persist the current terminal layout; the play button to restore.
 
 ## Driving it with control-clavyn
 
-    node scripts/verify/control-clavyn.mjs navigate workspaces
-    node scripts/verify/control-clavyn.mjs snapshot --pretty
-    node scripts/verify/control-clavyn.mjs click --name "New Workspace"
+    bun scripts/verify/control-clavyn.mjs navigate workspaces
+    bun scripts/verify/control-clavyn.mjs snapshot --pretty
+    bun scripts/verify/control-clavyn.mjs click --name "New Workspace"
     # ... type name, confirm
-    node scripts/verify/control-clavyn.mjs network-summary --pretty   # create_workspace / save_workspace
+    bun scripts/verify/control-clavyn.mjs network-summary --pretty   # create_workspace / save_workspace
 
 ## Gotchas
 
