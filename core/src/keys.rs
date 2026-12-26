@@ -51,7 +51,7 @@ fn key_type_of(algorithm: &Algorithm) -> Result<KeyType> {
 ///
 /// The round count is read from the key file and all of it is paid before the
 /// passphrase can even be checked, so it bounds the work an imported file can
-/// demand: the format allows up to 2^32 - 1 rounds, which would never finish.
+/// demand: the key parser allows up to 2^20 rounds, which take many minutes.
 /// `ssh-keygen` uses 16 unless told otherwise with `-a`, and hardening guides
 /// stay within a few hundred.
 pub const MAX_BCRYPT_ROUNDS: u32 = 1000;
@@ -89,7 +89,7 @@ pub fn parse_openssh_private(
 ///
 /// Gathered the way `decode_secret_key` gathers it, so text russh would read as
 /// an OpenSSH key is read as one here too and never reaches russh's own
-/// decryption, which puts no limit on the KDF rounds.
+/// decryption, which allows far more KDF rounds than [`MAX_BCRYPT_ROUNDS`].
 ///
 /// The body is the whole private key in base64 whenever the key is not
 /// protected, and it is gathered from PEM input too before that is known, so it
@@ -312,8 +312,8 @@ mod tests {
     }
 
     /// `protected` with its bcrypt round count replaced. The count sits outside
-    /// the encrypted section and nothing authenticates it, so the result still
-    /// parses as a key.
+    /// the encrypted section and nothing authenticates it. The text is written
+    /// from the raw bytes, so it can hold a count the key parser refuses.
     fn with_rounds(protected: &str, rounds: u32) -> String {
         let key = PrivateKey::from_openssh(protected).expect("read");
         let Kdf::Bcrypt { salt, .. } = key.kdf() else {
@@ -326,11 +326,8 @@ mod tests {
             .expect("salt")
             + salt.len();
         bytes[at..at + 4].copy_from_slice(&rounds.to_be_bytes());
-        PrivateKey::from_bytes(&bytes)
-            .expect("reparse")
-            .to_openssh(ssh_key::LineEnding::LF)
-            .expect("serialize")
-            .to_string()
+        let body = base64::engine::general_purpose::STANDARD.encode(&bytes);
+        format!("-----BEGIN OPENSSH PRIVATE KEY-----\n{body}\n-----END OPENSSH PRIVATE KEY-----\n")
     }
 
     /// A key imported with its own passphrase is stored in a form the connect
@@ -393,26 +390,34 @@ mod tests {
     #[test]
     fn a_key_asking_for_too_many_kdf_rounds_is_refused_without_deriving() {
         let (plain, _) = generate_ed25519().expect("generate");
-        let crafted = with_rounds(&protected_openssh(&plain, "key passphrase"), 1 << 31);
+        let protected = protected_openssh(&plain, "key passphrase");
+        // The most rounds the key parser lets through, which only Clavyn's own
+        // limit stops, and a count the parser refuses itself.
+        let crafted = with_rounds(&protected, 1 << 20);
         let behind_text = format!("exported key\n{crafted}");
+        let past_the_parser = with_rounds(&protected, 1 << 31);
 
         let (done, results) = std::sync::mpsc::channel();
         std::thread::spawn(move || {
-            for text in [crafted, behind_text] {
+            for text in [crafted, behind_text, past_the_parser] {
                 for passphrase in [Some("key passphrase"), None] {
                     let result = import_openssh_private(&text, passphrase).map(|_| ());
                     let _ = done.send(result);
                 }
             }
         });
-        for _ in 0..4 {
+        for attempt in 0..6 {
             let result = results
                 .recv_timeout(std::time::Duration::from_secs(2))
                 .expect("the import ran the KDF instead of refusing the key");
-            assert!(
-                matches!(result, Err(CoreError::InvalidInput(_))),
-                "{result:?}"
-            );
+            if attempt < 4 {
+                assert!(
+                    matches!(result, Err(CoreError::InvalidInput(_))),
+                    "{result:?}"
+                );
+            } else {
+                assert!(result.is_err(), "a key past the parser's limit was accepted");
+            }
         }
     }
 

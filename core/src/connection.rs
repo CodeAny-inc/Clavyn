@@ -828,7 +828,7 @@ pub async fn connect(
 mod tests {
     use super::*;
     use russh::client::Handler as _;
-    use russh::keys::ssh_key::encoding::Decode;
+    use russh::keys::ssh_key::encoding::{Decode, Decoder};
 
     /// A channel type russh has no hook for is refused whatever russh's own
     /// default for it is. An end-to-end check cannot cover this, because a
@@ -837,7 +837,7 @@ mod tests {
     async fn channel_types_russh_has_no_hook_for_are_refused() {
         let mut handler =
             SshHandler::new("must-not-connect.example.test".into(), 22, known_hosts());
-        let id = ChannelId::decode(&mut &[0, 0, 0, 7][..]).unwrap();
+        let id = ChannelId::decode(&mut Decoder::from_bytes(&[0, 0, 0, 7]).unwrap()).unwrap();
         assert!(
             !handler
                 .should_accept_unknown_server_channel(id, "tun@openssh.com")

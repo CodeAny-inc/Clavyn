@@ -14,9 +14,24 @@ authors = ["Clavyn Contributors"]
 # `default-features = false` drops `flate2`: Clavyn never negotiates zlib, and
 # without the feature the decompression path is not compiled in at all. The
 # crypto backend is `ring`, already in the tree through rustls, rather than the
-# default `aws-lc-rs`, which needs CMake and NASM to build on Windows. `rsa`
-# stays on so existing RSA keys keep working.
-russh = { version = "0.65", default-features = false, features = ["ring", "rsa"] }
+# default `aws-lc-rs`, which needs CMake and NASM to build on Windows.
+#
+# The rest names each algorithm family Clavyn offers a server or reads from a
+# key file. A family that is not listed is not compiled in, and a host or a key
+# that needs it fails. `key-rsa` keeps existing RSA keys working,
+# `key-encryption` opens passphrase-protected keys, and `hash-sha1` is only for
+# the HMAC-SHA1 fallback in `connection.rs`.
+russh = { version = "0.66.2", default-features = false, features = [
+    "ring",
+    "kex-dh",
+    "kex-mlkem",
+    "cipher-aes-ctr",
+    "cipher-aes-gcm",
+    "hash-sha1",
+    "key-ecdsa",
+    "key-rsa",
+    "key-encryption",
+] }
 # Enumerate the runtime pieces Clavyn and its dependencies actually use. `full`
 # additionally compiles the process, signal and io-std drivers, none of which
 # any crate in this workspace requires. `net` would be switched on regardless by

@@ -11,11 +11,4 @@
 # reached, so no suppression can sit here unexamined.
 
 [advisories]
-ignore = [
-  # rsa 0.10.0-rc.18, Marvin attack, CVE-2023-49092.
-  # No rsa release fixes it. Reaches the tree through russh's `rsa` feature,
-  # which stays on so existing RSA keys keep working, and only applies when
-  # signing with a stored RSA key. Ed25519 and ECDSA keys are not affected.
-  # review-by: 2026-12-31
-  "RUSTSEC-2023-0071",
-]
+ignore = []
