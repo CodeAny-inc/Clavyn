@@ -66,7 +66,7 @@ function openReleases() {
           class="w-[440px] max-w-[92vw] rounded-xl border border-border bg-card shadow-dialog overflow-hidden"
         >
           <!-- Header with gradient -->
-          <div class="relative bg-gradient-to-br from-primary/15 via-primary/5 to-transparent px-5 pt-5 pb-4">
+          <div class="relative bg-linear-to-br from-primary/15 via-primary/5 to-transparent px-5 pt-5 pb-4">
             <button
               class="absolute top-3 right-3 flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted transition-colors duration-100"
               aria-label="Close"

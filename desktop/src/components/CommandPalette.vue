@@ -207,7 +207,7 @@ function handleKeydown(e: KeyboardEvent) {
               :aria-controls="listId"
               :aria-activedescendant="filteredCommands.length ? optionId(selectedIndex) : undefined"
               placeholder="Search commands and hosts..."
-              class="flex-1 bg-transparent text-[14px] text-foreground placeholder:text-muted-foreground outline-none"
+              class="flex-1 bg-transparent text-[14px] text-foreground placeholder:text-muted-foreground outline-hidden"
               @keydown="handleKeydown"
             />
             <kbd class="text-[10px] text-muted-foreground rounded border border-border px-1 py-0.5">Esc</kbd>

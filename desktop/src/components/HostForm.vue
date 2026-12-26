@@ -228,14 +228,14 @@ async function save() {
       <div class="flex gap-1 p-1 rounded-md bg-muted">
         <button
           class="flex-1 h-7 rounded text-[12px] font-medium transition-colors duration-100"
-          :class="!form.useIdentity ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'"
+          :class="!form.useIdentity ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground'"
           @click="form.useIdentity = false"
         >
           Manual credentials
         </button>
         <button
           class="flex-1 h-7 rounded text-[12px] font-medium transition-colors duration-100"
-          :class="form.useIdentity ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'"
+          :class="form.useIdentity ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground'"
           @click="form.useIdentity = true"
         >
           Use identity

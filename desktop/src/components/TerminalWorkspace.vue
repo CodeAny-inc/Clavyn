@@ -112,7 +112,7 @@ onBeforeUnmount(() => {
     </div>
     <div v-for="d in layout.dividers" :key="d.node.id"
       v-show="d.tabId === tabs.activeTabId && !ui.fullscreenPaneId"
-      class="pane-divider absolute z-20 touch-none focus-visible:outline-none"
+      class="pane-divider absolute z-20 touch-none focus-visible:outline-hidden"
       :style="dividerStyle(d)" role="separator" tabindex="0" aria-label="Resize terminal panes"
       :aria-orientation="d.node.direction === 'horizontal' ? 'vertical' : 'horizontal'"
       :aria-valuenow="Math.round(d.node.ratio * 100)" :aria-valuemin="10" :aria-valuemax="90"

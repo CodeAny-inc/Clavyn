@@ -57,7 +57,7 @@ defineExpose({ request, cancel, focus, pending });
       <p class="my-2 break-all text-xs text-muted-foreground">{{ endpoint }}</p>
       <input ref="input" v-model="password" type="password" aria-label="SSH password"
         autocomplete="off" autocapitalize="off" :spellcheck="false"
-        class="h-9 w-full rounded-md border border-border bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+        class="h-9 w-full rounded-md border border-border bg-background px-3 text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring" />
       <p class="mt-2 text-xs text-muted-foreground">Used for this connection only. Not saved.</p>
       <div class="mt-3 flex justify-end gap-2">
         <button type="button" class="rounded-md px-3 py-2 text-xs hover:bg-muted" @click="cancel">Cancel connection</button>

@@ -168,17 +168,18 @@ onUnmounted(() => window.removeEventListener("keydown", onKeyDown));
 </template>
 
 <style scoped>
+@reference "../styles.css";
 .session-strip { @apply flex h-12 shrink-0 items-center gap-2 px-3 pl-12 md:pl-3 border-b border-sidebar-border; background: var(--workspace-chrome); color: hsl(var(--sidebar-foreground)); }
 /* Drop affordances ease in/out: a resting zero-width inset shadow lets the
    drop-target ring interpolate instead of snapping on. */
 .session-tab { @apply relative flex h-9 shrink-0 items-center rounded-md; background: hsl(var(--muted)); box-shadow: inset 0 0 0 0 transparent; transition: opacity 140ms ease-out, box-shadow 160ms ease-out, background-color 120ms ease-out; }
 .session-tab-active { background: hsl(var(--accent)); box-shadow: inset 0 -2px var(--workspace-accent); }
-.session-tab-select { @apply flex h-9 min-w-0 items-center gap-2 rounded-md px-3 text-[12px] text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring; }
+.session-tab-select { @apply flex h-9 min-w-0 items-center gap-2 rounded-md px-3 text-[12px] text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring; }
 .session-tab-active .session-tab-select { @apply text-foreground; }
 .session-tab-close { @apply mr-1 flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring; }
-.new-session { @apply ml-1 flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring; box-shadow: inset 0 0 0 0 transparent; transition: box-shadow 160ms ease-out, background-color 120ms ease-out; }
+.new-session { @apply ml-1 flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-foreground hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring; box-shadow: inset 0 0 0 0 transparent; transition: box-shadow 160ms ease-out, background-color 120ms ease-out; }
 .terminal-empty { @apply flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center; background: var(--terminal-background); }
-.terminal-empty-action { @apply mt-2 flex h-9 items-center gap-1.5 rounded-md bg-zinc-100 px-4 text-sm font-medium text-zinc-900 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900; }
+.terminal-empty-action { @apply mt-2 flex h-9 items-center gap-1.5 rounded-md bg-zinc-100 px-4 text-sm font-medium text-zinc-900 hover:bg-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900; }
 /* Pane-drag affordances in the tab strip, mirroring Termius workspaces. */
 .session-tab-drop-target { background: hsl(var(--primary) / 0.15); box-shadow: inset 0 0 0 2px hsl(var(--primary)); }
 .new-session-drop-target { background: hsl(var(--primary) / 0.15); box-shadow: inset 0 0 0 2px hsl(var(--primary)); }
