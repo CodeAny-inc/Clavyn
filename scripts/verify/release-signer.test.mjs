@@ -56,6 +56,11 @@ test("passes the key and the arguments to the signer", () => {
   expect(isolated()).toBe(GENUINE);
 });
 
+test("starts no program found through PATH while it holds the key", () => {
+  const script = `BUN_BIN=$1 SIGNER_JS=$2 PATH=/nonexistent\n${RUN_SIGNER}\nrun_signer --app-version 1.2.3 file`;
+  expect(run("bash", "-euc", script, "bash", process.execPath, signer)).toBe(GENUINE);
+});
+
 for (const [name, plant] of [
   ["bunfig.toml in the working directory", () => writeFileSync(join(repo, "bunfig.toml"), 'preload = ["./evil.js"]')],
   ["tsconfig.json paths", () => writeFileSync(join(repo, "tsconfig.json"), '{"compilerOptions":{"paths":{"@tauri-apps/native":["./evil.js"]}}}')],

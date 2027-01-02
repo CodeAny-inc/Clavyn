@@ -140,13 +140,16 @@ isolated_bun() {
 # Prints the first node_modules/@tauri-apps folder above desktop/, if any. The
 # CLI first asks for a native package that is not installed
 # (`cli-darwin-universal`), and that lookup goes on in every parent folder,
-# outside the digest.
+# outside the digest. `run_signer` calls this with the key in the environment,
+# so it uses shell built-ins only: a program found through PATH would get the
+# key too.
 signer_shadow() {
   local dir
-  dir="$(cd "$(dirname "$SIGNER_JS")/../../../.." && pwd -P)"
+  dir="$(cd "${SIGNER_JS%/*}/../../../.." && pwd -P)"
   until [[ -e "${dir%/}/node_modules/@tauri-apps" ]]; do
     [[ "$dir" != / ]] || return 0
-    dir="$(dirname "$dir")"
+    dir="${dir%/*}"
+    dir="${dir:-/}"
   done
   echo "${dir%/}/node_modules/@tauri-apps"
 }
