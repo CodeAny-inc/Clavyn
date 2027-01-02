@@ -4,5 +4,5 @@
   "type": "module",
   "packageManager": "bun@1.5.0",
   "scripts": { "test": "bun terminal-workspace.mjs && bun terminal-input-routing.mjs && bun terminal-session-creation.mjs && bun terminal-authentication.mjs && bun terminal-output-drag.mjs && bun terminal-tab-drag.mjs && bun terminal-focus-vault.mjs && bun terminal-keyboard-close.mjs && bun terminal-fault-isolation.mjs && bun terminal-gpu-renderer.mjs && bun confirm-dialogs.mjs && bun dialog-keyboard.mjs" },
-  "dependencies": { "playwright": "1.65.0" }
+  "dependencies": { "playwright": "1.66.1" }
 }
