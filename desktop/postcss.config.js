@@ -1,4 +1,4 @@
-import tailwindcss from "tailwindcss";
+import tailwindcss from "@tailwindcss/postcss";
 
 // WebKit, the webview on macOS and Linux, needs its prefix for `user-select`
 // and for underline styles. Vite adds prefixes while minifying, which the dev

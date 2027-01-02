@@ -164,8 +164,8 @@ function openReleases() {
                 role="radio"
                 :aria-checked="settings.appearance === option.value"
                 :tabindex="settings.appearance === option.value ? 0 : -1"
-                class="h-7 rounded px-3 text-[12px] font-medium transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                :class="settings.appearance === option.value ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'"
+                class="h-7 rounded px-3 text-[12px] font-medium transition-colors duration-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                :class="settings.appearance === option.value ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'"
                 @click="settings.setAppearance(option.value)"
                 @keydown="appearanceKey"
               >
@@ -193,7 +193,7 @@ function openReleases() {
             </div>
             <select
               aria-label="Auto-lock after inactivity"
-              class="h-8 rounded-md border border-border bg-background px-2 text-[12px] text-foreground outline-none cursor-pointer hover:border-muted-foreground/50 transition-colors duration-100"
+              class="h-8 rounded-md border border-border bg-background px-2 text-[12px] text-foreground outline-hidden cursor-pointer hover:border-muted-foreground/50 transition-colors duration-100"
               :value="settings.autoLockMinutes"
               @change="settings.setAutoLockMinutes(Number(($event.target as HTMLSelectElement).value))"
             >
