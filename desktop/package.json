@@ -11,7 +11,7 @@
     "typecheck": "bun scripts/vue-tsc.ts --noEmit && bun check -p tsconfig.node.json",
     "tauri": "tauri",
     "test": "bun test --parallel --isolate=modules",
-    "test:watch": "bun test --watch --isolate=modules"
+    "test:watch": "bun scripts/watch.ts test --isolate=modules"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.12.4",
