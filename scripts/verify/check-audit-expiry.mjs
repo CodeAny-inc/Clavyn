@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // check-audit-expiry.mjs — enforce a review date on every `cargo audit`
 // suppression in .cargo/audit.toml.
 //
@@ -9,10 +9,10 @@
 // forces a fresh decision instead of letting the list ossify.
 //
 // Usage:
-//   node scripts/verify/check-audit-expiry.mjs            # check .cargo/audit.toml
-//   node scripts/verify/check-audit-expiry.mjs --pretty   # human-readable
-//   node scripts/verify/check-audit-expiry.mjs <path>     # check a specific file
-//   node scripts/verify/check-audit-expiry.mjs --help
+//   bun scripts/verify/check-audit-expiry.mjs            # check .cargo/audit.toml
+//   bun scripts/verify/check-audit-expiry.mjs --pretty   # human-readable
+//   bun scripts/verify/check-audit-expiry.mjs <path>     # check a specific file
+//   bun scripts/verify/check-audit-expiry.mjs --help
 //
 // Output: one JSON object on stdout. Errors include a `remedy` field.
 // Exit codes: 0 = every suppression is dated and current, 1 = at least one is
@@ -165,10 +165,10 @@ function printHelp() {
       "check-audit-expiry.mjs — require a review date on every cargo audit suppression",
       "",
       "Usage:",
-      "  node scripts/verify/check-audit-expiry.mjs             check .cargo/audit.toml",
-      "  node scripts/verify/check-audit-expiry.mjs --pretty    human-readable output",
-      "  node scripts/verify/check-audit-expiry.mjs <path>      check a specific file",
-      "  node scripts/verify/check-audit-expiry.mjs --help      show this help",
+      "  bun scripts/verify/check-audit-expiry.mjs             check .cargo/audit.toml",
+      "  bun scripts/verify/check-audit-expiry.mjs --pretty    human-readable output",
+      "  bun scripts/verify/check-audit-expiry.mjs <path>      check a specific file",
+      "  bun scripts/verify/check-audit-expiry.mjs --help      show this help",
       "",
       "Each advisory in the 'ignore' list needs a '# review-by: YYYY-MM-DD' comment",
       "above it. The check fails when a date is missing, malformed, or reached.",

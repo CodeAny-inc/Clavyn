@@ -13,27 +13,27 @@ action instead of writing throwaway scripts.
 
 ```bash
 # Prerequisites (once per machine)
-cd desktop && npm install
-cd desktop/e2e && npm install && npx playwright install chromium
+cd desktop && bun install
+cd desktop/e2e && bun install && bun run playwright install chromium
 # ...or set CHROMIUM_EXECUTABLE_PATH to a system Chrome/Chromium
 
 # Start the Vite dev server (the harness also auto-starts it if needed)
-cd desktop && npm run dev   # serves http://127.0.0.1:1420
+cd desktop && bun run dev   # serves http://127.0.0.1:1420
 
 # Check your environment
-node scripts/verify/control-clavyn.mjs doctor --pretty
+bun scripts/verify/control-clavyn.mjs doctor --pretty
 
 # Drive the app
-node scripts/verify/control-clavyn.mjs home
-node scripts/verify/control-clavyn.mjs navigate terminal
-node scripts/verify/control-clavyn.mjs snapshot --pretty
-node scripts/verify/control-clavyn.mjs screenshot /tmp/proof.png
-node scripts/verify/control-clavyn.mjs stop
+bun scripts/verify/control-clavyn.mjs home
+bun scripts/verify/control-clavyn.mjs navigate terminal
+bun scripts/verify/control-clavyn.mjs snapshot --pretty
+bun scripts/verify/control-clavyn.mjs screenshot /tmp/proof.png
+bun scripts/verify/control-clavyn.mjs stop
 ```
 
 ## How it works
 
-The CLI holds a persistent **harness server** (a Node process with a Chromium
+The CLI holds a persistent **harness server** (a Bun process with a Chromium
 browser + page) so state survives across commands — `navigate` then `snapshot`
 then `screenshot` all share one session. It auto-starts on the first command
 and stays alive (a `.session.json` file tracks the port).
@@ -60,7 +60,7 @@ you what to do next. Destructive commands accept `--dry-run`.
 | Fixture control | `fixture state`, `fixture hold-next`, `fixture fail-next`, `fixture release` |
 | Cleanup | `cleanup`, `reset` |
 
-Run `node scripts/verify/control-clavyn.mjs help` for full usage.
+Run `bun scripts/verify/control-clavyn.mjs help` for full usage.
 
 ## Comment hygiene — `check-comments.mjs`
 
@@ -70,10 +70,10 @@ must describe the code as it exists now — never "This implements…", "Added�
 "Changed from X to Y", "John asked for this", "per discussion", "PR #5".
 
 ```bash
-node scripts/verify/check-comments.mjs                 # scan tracked source
-node scripts/verify/check-comments.mjs --pretty         # human-readable
-node scripts/verify/check-comments.mjs --staged         # only git-staged files
-node scripts/verify/check-comments.mjs <path> [path…]   # scan specific paths
+bun scripts/verify/check-comments.mjs                 # scan tracked source
+bun scripts/verify/check-comments.mjs --pretty         # human-readable
+bun scripts/verify/check-comments.mjs --staged         # only git-staged files
+bun scripts/verify/check-comments.mjs <path> [path…]   # scan specific paths
 ```
 
 Exits `0` if clean, `1` if violations found. Each finding includes a `remedy`

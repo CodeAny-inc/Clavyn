@@ -1,24 +1,31 @@
 # AGENTS.md — project notes for AI assistants working on Clavyn
 
 ## Build & run
-- Desktop: `cd desktop && npm install && npm run tauri dev`
+- Desktop: `cd desktop && bun install && bun run tauri dev`
 - Rust not yet installed in dev env; install via rustup first.
 - Workspace root is the repo root; `cargo build` from root builds core + desktop.
 
 ## Verification
 - `cargo check --workspace` after core changes.
 - `cargo test -p clavyn-core` once tests are added.
-- Tauri build: `cd desktop && npm run tauri build`.
-- Frontend typecheck: `cd desktop && npx vue-tsc --noEmit`.
-- Frontend unit tests: `cd desktop && npm test` (Vitest).
-- Browser regression suite: `cd desktop/e2e && npm test` (Playwright + tauri-fixture.js mock).
+- Tauri build: `cd desktop && bun run tauri build`.
+- Frontend typecheck: `cd desktop && bun run typecheck`.
+- Frontend unit tests: `cd desktop && bun run test`, or
+  `bun run test src/lib/appearance.test.ts` for some files. It runs `bun test` with
+  fresh modules per file, which the tests rely on, so a bare `bun test` fails.
+  Tests import from `"vitest"`, which is a module inside Bun 1.5, not a
+  package. `desktop/scripts/vue-test-plugin.ts` compiles the `.vue` files.
+- Browser regression suite: `cd desktop/e2e && bun run test` (Playwright + tauri-fixture.js mock).
 - **UI verification with the agent CLI** — see "Agent UI verification" below.
-- **Comment hygiene check** — `node scripts/verify/check-comments.mjs` before
+- **Comment hygiene check** — `bun scripts/verify/check-comments.mjs` before
   committing. See "Comment hygiene (enforced)" below.
-- **Audit suppression expiry** — `node scripts/verify/check-audit-expiry.mjs`
+- **Audit suppression expiry** — `bun scripts/verify/check-audit-expiry.mjs`
   after touching `.cargo/audit.toml`. Every entry in the `ignore` list needs a
   `# review-by: YYYY-MM-DD` comment; the check fails once a date is reached, so
   no `cargo audit` suppression can sit there unexamined.
+- **Signer isolation** — `bun test ./scripts/verify/release-signer.test.mjs`
+  after touching `isolated_bun`, `run_signer`, `find_bun` or `write_manifest`
+  in `scripts/release.sh`.
 
 ## Agent UI verification
 
@@ -27,7 +34,7 @@ over the Chrome DevTools Protocol (via Playwright). Use it after any frontend
 change to confirm behavior, capture evidence, and navigate features — it's
 far cheaper than writing throwaway scripts.
 
-    node scripts/verify/control-clavyn.mjs doctor --pretty
+    bun scripts/verify/control-clavyn.mjs doctor --pretty
 
 The CLI holds a persistent Chromium + page (the "harness") so state survives
 across commands. It loads the Vite dev server with `desktop/e2e/tauri-fixture.js`
@@ -100,8 +107,8 @@ pointer pattern:
 
 Prerequisites (once per machine):
 
-    cd desktop && npm install
-    cd desktop/e2e && npm install && npx playwright install chromium
+    cd desktop && bun install
+    cd desktop/e2e && bun install && bun run playwright install chromium
     # or set CHROMIUM_EXECUTABLE_PATH to a system Chrome/Chromium
 
 Common commands: `doctor`, `status`, `info`, `snapshot`, `screenshot`,
@@ -173,12 +180,12 @@ pointer pattern as the other skills:
 
 ## Browser UI test pitfalls (e2e)
 
-The e2e suite (`desktop/e2e/*.mjs`, run via `cd desktop/e2e && npm test`) uses
+The e2e suite (`desktop/e2e/*.mjs`, run via `cd desktop/e2e && bun run test`) uses
 Playwright + the tauri-fixture mock. The following pitfalls have caused
 real CI failures — check against this list before pushing frontend changes.
 
 ### Always run e2e tests locally before pushing
-    cd desktop/e2e && UI_RECORD=0 npm test
+    cd desktop/e2e && UI_RECORD=0 bun run test
 
 CI runners are slower than local machines; a 30-second `waitForFunction`
 timeout can pass locally but fail in CI. Always run the full e2e suite
@@ -235,7 +242,7 @@ the Vite-injected fixture should be sufficient. Check for console errors
 and that the sidebar, terminal, and xterm all render.
 
 ## Building distributable versions
-- Local build (current platform only): `cd desktop && npm run tauri build`
+- Local build (current platform only): `cd desktop && bun run tauri build`
   - macOS: produces `.dmg` + `.app` in `target/release/bundle/` (the workspace target directory at the repo root)
   - Linux: produces `.deb`, `.AppImage`, `.rpm`
   - Windows: produces `.msi` + `.exe` (NSIS)
@@ -292,8 +299,9 @@ tags, pushes → creates GitHub release with all assets.
 
 The signing key never enters the environment of the checks or the build; only
 the signer gets it. The signer is the Tauri CLI in `desktop/node_modules`, run
-by the node binary directly. Both are digested before the checks run, and
-signing is refused if either changed. Code run by the build still runs as you
+by the bun binary directly, with bunfig, `.env`, tsconfig paths and the
+transpiler cache switched off, since the build can write all of those. Both are digested before the checks run, and signing is
+refused if either changed. Code run by the build still runs as you
 and can read a key file under `$HOME`, so keep the local key password-protected
 (`TAURI_SIGNING_PRIVATE_KEY_PASSWORD`); the script warns when it has none. The
 release commit takes only the version files and `CHANGELOG.md`. `latest.json`
@@ -456,7 +464,7 @@ before committing; do not leave them in the codebase.
 - Explain why, in present tense: "Uses AES-256-GCM with a random nonce
   because the vault is the only persisted form of secrets."
 
-**Enforcement:** Run `node scripts/verify/check-comments.mjs` (or invoke the
+**Enforcement:** Run `bun scripts/verify/check-comments.mjs` (or invoke the
 `check-comments` Agent Skill) before committing. It scans source files and
 reports violations with a suggested fix. The check is part of the verification
 workflow — fix every finding before considering a task done.
@@ -483,11 +491,11 @@ workflow — fix every finding before considering a task done.
   content-type) before considering the PR done.
 - Run the full verification suite and record the results in the
   PR's test-plan checklist:
-  1. `cd desktop && npx vue-tsc --noEmit` — typecheck
-  2. `cd desktop && npm test` — unit tests (Vitest)
-  3. `cd desktop/e2e && UI_RECORD=0 npm test` — browser UI tests (Playwright)
-  4. `node scripts/verify/check-comments.mjs` — comment hygiene
-  5. `node scripts/verify/control-clavyn.mjs doctor --pretty` — harness health
+  1. `cd desktop && bun run typecheck` — typecheck
+  2. `cd desktop && bun run test` — unit tests (`bun test`)
+  3. `cd desktop/e2e && UI_RECORD=0 bun run test` — browser UI tests (Playwright)
+  4. `bun scripts/verify/check-comments.mjs` — comment hygiene
+  5. `bun scripts/verify/control-clavyn.mjs doctor --pretty` — harness health
   6. Scenario-specific verification scripts (e.g. `verify-fullscreen.mjs`)
 
 ## Architecture

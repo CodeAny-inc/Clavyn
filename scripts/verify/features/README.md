@@ -35,7 +35,7 @@ sidebar (`AppSidebar`) switches between views. A command palette
 
 ## Driving conventions
 
-- **Navigate to a view:** `node scripts/verify/control-clavyn.mjs navigate <view>` (view ids:
+- **Navigate to a view:** `bun scripts/verify/control-clavyn.mjs navigate <view>` (view ids:
   `hosts terminal files workspaces identities keys known-hosts vault settings`).
 - **Inspect before acting:** `snapshot --pretty` gives the a11y tree;
   `components --pretty` lists `data-*`/roles/labels.

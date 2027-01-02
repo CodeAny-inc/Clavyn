@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // Verifies the Termius-style drag-split feature end-to-end in the mocked renderer.
 // Asserts: split-on-drop, directional swap, extract-to-new-tab, and that live
 // sessions survive every move (connection never interrupted).
@@ -18,7 +18,7 @@ const pw = require(require.resolve("playwright", { paths: [E2E_DIR] }));
 const URL = process.env.CLAVYN_URL ?? "http://127.0.0.1:1420";
 const chromiumPath = process.env.CHROMIUM_EXECUTABLE_PATH ?? null;
 
-function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+const { sleep } = Bun;
 const results = [];
 function check(name, cond, detail = "") {
   results.push({ name, ok: !!cond, detail });

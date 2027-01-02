@@ -1,7 +1,7 @@
 ---
 name: verify-clavyn
 description: Drive, inspect, and verify the Clavyn Tauri app's UI with a composable CLI over CDP/Playwright. Use after any frontend change to confirm behavior, capture evidence, and navigate features.
-allowed-tools: Bash(node:*) Bash(npm:*) Bash(npx:*) Read Grep Glob
+allowed-tools: Bash(bun:*) Read Grep Glob
 ---
 
 # verify-clavyn — Devin pointer to the canonical Agent Skill
@@ -14,13 +14,13 @@ file is a condensed pointer to the canonical instructions.
 
 ## Quick reference
 
-    node scripts/verify/control-clavyn.mjs doctor --pretty   # always start here
-    node scripts/verify/control-clavyn.mjs home
-    node scripts/verify/control-clavyn.mjs navigate <view>
-    node scripts/verify/control-clavyn.mjs snapshot --pretty
-    node scripts/verify/control-clavyn.mjs screenshot /tmp/proof.png
-    node scripts/verify/control-clavyn.mjs console --pretty
-    node scripts/verify/control-clavyn.mjs stop
+    bun scripts/verify/control-clavyn.mjs doctor --pretty   # always start here
+    bun scripts/verify/control-clavyn.mjs home
+    bun scripts/verify/control-clavyn.mjs navigate <view>
+    bun scripts/verify/control-clavyn.mjs snapshot --pretty
+    bun scripts/verify/control-clavyn.mjs screenshot /tmp/proof.png
+    bun scripts/verify/control-clavyn.mjs console --pretty
+    bun scripts/verify/control-clavyn.mjs stop
 
 ## Full instructions
 

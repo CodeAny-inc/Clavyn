@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // Records a video of the Termius-style drag-and-drop split feature for PR proof.
 // Uses the same tauri-fixture.js as the e2e suite so the UI is fully mocked.
 import { createRequire } from "node:module";
@@ -21,7 +21,7 @@ const pw = require(require.resolve("playwright", { paths: [E2E_DIR] }));
 const URL = process.env.CLAVYN_URL ?? "http://127.0.0.1:1420";
 const chromiumPath = process.env.CHROMIUM_EXECUTABLE_PATH ?? null;
 
-function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+const { sleep } = Bun;
 
 async function navigateTo(page, label) {
   await page.evaluate((l) => {

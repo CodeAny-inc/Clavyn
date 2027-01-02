@@ -50,7 +50,7 @@ Follow this order; it isolates the failing layer quickly:
    `desktop/index.html` that counts DOM events. Vite hot-reloads it into the
    running dev webview — no rebuild needed. This separates "event never
    dispatched" from "handler broken". See the snippet below.
-4. **Drive the real build.** `cd desktop && npm run tauri dev`, then use the
+4. **Drive the real build.** `cd desktop && bun run tauri dev`, then use the
    per-OS recipes. Screenshot mid-gesture, not just after — transient state
    (drop zones, overlays, counters) vanishes on release.
 5. **Compare against the control.** Same gesture working in the browser but

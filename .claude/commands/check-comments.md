@@ -7,9 +7,9 @@ Claude Code's `/check-comments` command finds it.
 ## Quick reference
 
 ```bash
-node scripts/verify/check-comments.mjs --pretty     # scan tracked source
-node scripts/verify/check-comments.mjs --staged     # only staged files
-node scripts/verify/check-comments.mjs <path>       # scan a path
+bun scripts/verify/check-comments.mjs --pretty     # scan tracked source
+bun scripts/verify/check-comments.mjs --staged     # only staged files
+bun scripts/verify/check-comments.mjs <path>       # scan a path
 ```
 
 ## Full instructions
