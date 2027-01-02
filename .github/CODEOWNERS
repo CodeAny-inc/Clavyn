@@ -19,6 +19,12 @@ bunfig.toml                             @computerbox124 @Sadykhzadeh
 /desktop/bun.lock                       @computerbox124 @Sadykhzadeh
 /desktop/e2e/package.json               @computerbox124 @Sadykhzadeh
 /desktop/e2e/bun.lock                   @computerbox124 @Sadykhzadeh
+# The release build runs the Vite, PostCSS and Tailwind config files as code,
+# and Bun follows `paths` in tsconfig.json, so an entry there can swap any
+# package those files import for another file.
+/desktop/*.config.*                     @computerbox124 @Sadykhzadeh
+/desktop/.postcssrc*                    @computerbox124 @Sadykhzadeh
+/desktop/tsconfig*.json                 @computerbox124 @Sadykhzadeh
 # Tauri merges the platform files (tauri.macos.conf.json and the rest) and
 # the JSON5 and TOML forms over tauri.conf.json, so any of them can override
 # the updater key, its endpoints or the bundle settings.
