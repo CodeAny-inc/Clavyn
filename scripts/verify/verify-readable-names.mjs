@@ -1,13 +1,13 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // Verifies that the Files view shows server-chosen names as they read, not as
 // the server wants them to look. The fixture's `sftp_list_dir` is overridden to
 // serve names with a right-to-left override and with blank-character padding,
 // then the listing, the selection footer and the delete prompt are checked for
 // the readable form and captured in a screenshot.
 //
-//   node scripts/verify/verify-readable-names.mjs [--label after]
+//   bun scripts/verify/verify-readable-names.mjs [--label after]
 //
-// Needs the Vite dev server (`cd desktop && npx vite --port 1420`) or
+// Needs the Vite dev server (`cd desktop && bun run dev`) or
 // CLAVYN_URL pointing at one. Screenshots go to `screenshots/`.
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";

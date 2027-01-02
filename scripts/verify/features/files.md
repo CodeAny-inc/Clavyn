@@ -18,12 +18,12 @@ SFTP". The fixture's `sftp_list_dir` returns `deployments/`, `logs/`,
 
 ## Driving it with control-clavyn
 
-    node scripts/verify/control-clavyn.mjs navigate files
-    node scripts/verify/control-clavyn.mjs snapshot --pretty
-    node scripts/verify/control-clavyn.mjs click --name "Connect to SFTP"
-    node scripts/verify/control-clavyn.mjs wait-settle
-    node scripts/verify/control-clavyn.mjs components --pretty        # directory entries
-    node scripts/verify/control-clavyn.mjs network-summary --pretty   # sftp_* calls
+    bun scripts/verify/control-clavyn.mjs navigate files
+    bun scripts/verify/control-clavyn.mjs snapshot --pretty
+    bun scripts/verify/control-clavyn.mjs click --name "Connect to SFTP"
+    bun scripts/verify/control-clavyn.mjs wait-settle
+    bun scripts/verify/control-clavyn.mjs components --pretty        # directory entries
+    bun scripts/verify/control-clavyn.mjs network-summary --pretty   # sftp_* calls
 
 ## Gotchas
 

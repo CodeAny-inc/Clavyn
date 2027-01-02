@@ -29,16 +29,16 @@ split → optionally "Open local shell".
 
 ## Driving it with control-clavyn
 
-    node scripts/verify/control-clavyn.mjs navigate terminal
-    node scripts/verify/control-clavyn.mjs new-session              # local shell in a new tab
-    node scripts/verify/control-clavyn.mjs send "echo hello"
-    node scripts/verify/control-clavyn.mjs fixture state --pretty   # see writes + live session
-    node scripts/verify/control-clavyn.mjs screenshot /tmp/term.png
+    bun scripts/verify/control-clavyn.mjs navigate terminal
+    bun scripts/verify/control-clavyn.mjs new-session              # local shell in a new tab
+    bun scripts/verify/control-clavyn.mjs send "echo hello"
+    bun scripts/verify/control-clavyn.mjs fixture state --pretty   # see writes + live session
+    bun scripts/verify/control-clavyn.mjs screenshot /tmp/term.png
 
     # From Hosts: connect a fixture host, then interact
-    node scripts/verify/control-clavyn.mjs home
-    node scripts/verify/control-clavyn.mjs connect "Atlas Production"
-    node scripts/verify/control-clavyn.mjs send "ls /srv"
+    bun scripts/verify/control-clavyn.mjs home
+    bun scripts/verify/control-clavyn.mjs connect "Atlas Production"
+    bun scripts/verify/control-clavyn.mjs send "ls /srv"
 
 ## Gotchas
 

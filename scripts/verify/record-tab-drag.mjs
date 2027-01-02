@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // Records a video of tab-level drag-and-drop for PR proof: dragging a session
 // tab onto a terminal pane splits it (Termius-style), dropping on the center
 // swaps two terminals across tabs, and dragging along the strip reorders tabs.
@@ -23,7 +23,7 @@ const pw = require(require.resolve("playwright", { paths: [E2E_DIR] }));
 const URL = process.env.CLAVYN_URL ?? "http://127.0.0.1:1420";
 const chromiumPath = process.env.CHROMIUM_EXECUTABLE_PATH ?? null;
 
-function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+const { sleep } = Bun;
 
 async function navigateTo(page, label) {
   await page.evaluate((l) => {

@@ -1,0 +1,3 @@
+[run]
+# The Playwright CLI's shebang says node; run it on Bun.
+bun = true

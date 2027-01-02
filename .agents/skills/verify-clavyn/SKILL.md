@@ -2,12 +2,12 @@
 name: verify-clavyn
 description: Drive, inspect, and verify the Clavyn Tauri app's UI with a composable CLI over CDP/Playwright. Use after any frontend change to confirm behavior, capture evidence, navigate features, and reproduce bugs. Activates on prompts about verifying, testing, or checking Clavyn UI changes, frontend regressions, or Tauri renderer behavior.
 license: GPL-3.0-or-later. LICENSE has complete terms
-compatibility: Requires Node.js, npm, and Playwright Chromium. Designed for any Agent Skills-compatible agent (VS Code, Copilot, Claude Code, Codex, Cursor, Gemini CLI, Goose, OpenHands, Devin, etc.).
+compatibility: Requires Bun and Playwright Chromium. Designed for any Agent Skills-compatible agent (VS Code, Copilot, Claude Code, Codex, Cursor, Gemini CLI, Goose, OpenHands, Devin, etc.).
 metadata:
   author: CodeAny-inc
   version: "1.0"
   repository: https://github.com/CodeAny-inc/Clavyn
-allowed-tools: Bash(node:*) Bash(npm:*) Bash(npx:*) Read Grep Glob
+allowed-tools: Bash(bun:*) Read Grep Glob
 ---
 
 # verify-clavyn — UI verification skill for Clavyn
@@ -20,7 +20,7 @@ reference this same canonical CLI.
 
 ## The CLI
 
-    node scripts/verify/control-clavyn.mjs <command> [options]
+    bun scripts/verify/control-clavyn.mjs <command> [options]
 
 It holds a persistent Chromium + page (the "harness") so state survives across
 commands — `navigate` then `snapshot` then `screenshot` all share one session.
@@ -32,23 +32,23 @@ deterministic and never touch the network; any other command throws
 
 ### Prerequisites (run once per machine)
 
-    cd desktop && npm install                       # frontend deps + vite
-    cd desktop/e2e && npm install                    # playwright (pinned 1.56.1)
-    npx playwright install chromium                 # or set CHROMIUM_EXECUTABLE_PATH
-    cd desktop && npm run dev                       # serves http://127.0.0.1:1420
+    cd desktop && bun install                       # frontend deps + vite
+    cd desktop/e2e && bun install                    # playwright (pinned 1.56.1)
+    bun run playwright install chromium                 # or set CHROMIUM_EXECUTABLE_PATH
+    cd desktop && bun run dev                       # serves http://127.0.0.1:1420
 
 ### Always start here
 
-    node scripts/verify/control-clavyn.mjs doctor --pretty
+    bun scripts/verify/control-clavyn.mjs doctor --pretty
 
-`doctor` checks node, playwright, the browser binary, the dev server, the
+`doctor` checks bun, playwright, the browser binary, the dev server, the
 fixture, and the harness. Fix anything it flags before continuing.
 
 ## How to use this skill
 
 When asked to verify a change in Clavyn, work in this order:
 
-1. **Bring up the app.** Ensure `npm run dev` is running (or let the harness
+1. **Bring up the app.** Ensure `bun run dev` is running (or let the harness
    auto-start it). Run `doctor`.
 2. **Reproduce / navigate.** Use `home`, `navigate <view>`,
    `open-command-palette`, or keyboard `press`. See the Feature Map
@@ -66,21 +66,21 @@ When asked to verify a change in Clavyn, work in this order:
 ### Composing commands (the point of the lever)
 
     # Verify the Hosts view loads and lists fixture hosts with no console errors
-    node scripts/verify/control-clavyn.mjs home
-    node scripts/verify/control-clavyn.mjs snapshot --pretty
-    node scripts/verify/control-clavyn.mjs console --pretty
+    bun scripts/verify/control-clavyn.mjs home
+    bun scripts/verify/control-clavyn.mjs snapshot --pretty
+    bun scripts/verify/control-clavyn.mjs console --pretty
 
     # Verify a terminal session can be opened and echo round-trips
-    node scripts/verify/control-clavyn.mjs navigate terminal
-    node scripts/verify/control-clavyn.mjs new-session
-    node scripts/verify/control-clavyn.mjs send "echo ok"
-    node scripts/verify/control-clavyn.mjs fixture state --pretty
-    node scripts/verify/control-clavyn.mjs screenshot /tmp/term.png
+    bun scripts/verify/control-clavyn.mjs navigate terminal
+    bun scripts/verify/control-clavyn.mjs new-session
+    bun scripts/verify/control-clavyn.mjs send "echo ok"
+    bun scripts/verify/control-clavyn.mjs fixture state --pretty
+    bun scripts/verify/control-clavyn.mjs screenshot /tmp/term.png
 
     # Verify SSH connect path against a fixture host
-    node scripts/verify/control-clavyn.mjs home
-    node scripts/verify/control-clavyn.mjs connect "Atlas Production"
-    node scripts/verify/control-clavyn.mjs network-summary --pretty
+    bun scripts/verify/control-clavyn.mjs home
+    bun scripts/verify/control-clavyn.mjs connect "Atlas Production"
+    bun scripts/verify/control-clavyn.mjs network-summary --pretty
 
 ## Feature Map
 
@@ -101,7 +101,7 @@ how the app is laid out each time.
 | Fixture control | `fixture state`, `fixture hold-next`, `fixture fail-next`, `fixture release` |
 | Cleanup | `cleanup`, `reset` |
 
-Run `node scripts/verify/control-clavyn.mjs help` for full usage.
+Run `bun scripts/verify/control-clavyn.mjs help` for full usage.
 
 ## Gotchas
 
@@ -124,4 +124,4 @@ Run `node scripts/verify/control-clavyn.mjs help` for full usage.
   `console` (no errors/warnings) as evidence.
 - Always run `doctor` first if anything seems off.
 - Full docs: `scripts/verify/README.md`. Command help:
-  `node scripts/verify/control-clavyn.mjs help`.
+  `bun scripts/verify/control-clavyn.mjs help`.

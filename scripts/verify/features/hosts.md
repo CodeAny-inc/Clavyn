@@ -19,17 +19,17 @@ It's the default view on launch. Click `Hosts` in the sidebar, or `Cmd/Ctrl+K`
 
 ## Driving it with control-clavyn
 
-    node scripts/verify/control-clavyn.mjs home
-    node scripts/verify/control-clavyn.mjs snapshot --pretty
-    node scripts/verify/control-clavyn.mjs components --pretty
+    bun scripts/verify/control-clavyn.mjs home
+    bun scripts/verify/control-clavyn.mjs snapshot --pretty
+    bun scripts/verify/control-clavyn.mjs components --pretty
 
     # Connect the Atlas fixture host (double-click by visible label)
-    node scripts/verify/control-clavyn.mjs connect "Atlas Production"
-    node scripts/verify/control-clavyn.mjs network-summary --pretty   # expect a connect_ssh call
+    bun scripts/verify/control-clavyn.mjs connect "Atlas Production"
+    bun scripts/verify/control-clavyn.mjs network-summary --pretty   # expect a connect_ssh call
 
     # Add a host via the form
-    node scripts/verify/control-clavyn.mjs click --name "Add Host"
-    node scripts/verify/control-clavyn.mjs snapshot --pretty           # dialog open
+    bun scripts/verify/control-clavyn.mjs click --name "Add Host"
+    bun scripts/verify/control-clavyn.mjs snapshot --pretty           # dialog open
     # ... type into fields, then click Save
 
 ## Gotchas
