@@ -80,7 +80,7 @@ defineExpose({ show });
       <div class="flex items-center gap-2 rounded-lg border border-border bg-background px-3 focus-within:ring-2 focus-within:ring-ring">
         <Search class="size-4 text-muted-foreground" />
         <input ref="search" v-model="query" aria-label="Search sessions" placeholder="Search hosts, addresses or tags…"
-          class="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none" @keydown="enterSearch" />
+          class="h-10 min-w-0 flex-1 bg-transparent text-sm outline-hidden" @keydown="enterSearch" />
       </div>
       <p v-if="identities.loading" class="text-xs text-muted-foreground" role="status">Loading linked SSH identities… Direct hosts and local shells remain available.</p>
       <div v-else-if="identities.loadError" class="text-xs text-destructive select-text" role="alert">
@@ -109,7 +109,8 @@ defineExpose({ show });
 </template>
 
 <style scoped>
+@reference "../styles.css";
 .session-picker { @apply w-[min(480px,calc(100vw-32px))] max-h-[calc(100dvh-32px)] overflow-y-auto rounded-2xl border border-border bg-background p-0 text-foreground shadow-2xl backdrop:bg-black/50; }
-.session-choice { @apply flex min-h-14 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring; }
+.session-choice { @apply flex min-h-14 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring; }
 .session-avatar { @apply flex size-9 shrink-0 items-center justify-center rounded-xl; }
 </style>
